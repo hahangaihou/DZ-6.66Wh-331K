@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DZ 18650 Lithium-ion Battery</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #f2f2f2;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #333;
+    line-height: 1.5;
+    padding: 15px;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .lang-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 5px;
+  }
+  .lang-btn {
+    background-color: #ffffff;
+    color: #666;
+    border: 1px solid #ddd;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .lang-btn:hover {
+    background-color: #f0f0f0;
+  }
+  .lang-btn.active {
+    background-color: #7b8df4;
+    color: #ffffff;
+    border-color: #7b8df4;
+  }
+  .lang-btn img {
+    width: 16px;
+    height: 12px;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 0 1px rgba(0,0,0,0.2);
+  }
+
+  .card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #555;
+    margin-bottom: 12px;
+  }
+  .text-muted { color: #777; font-size: 14px; }
+  .row { display: flex; margin-bottom: 8px; font-size: 14px; }
+  .col-label { width: 120px; color: #777; flex-shrink: 0; }
+  .col-value { color: #333; word-break: break-all; }
+
+  .header-banner {
+    background-color: #7b8df4;
+    color: white;
+    text-align: center;
+    padding: 25px 20px;
+    border-radius: 12px;
+  }
+  .header-banner h1 { font-size: 28px; margin-bottom: 5px; letter-spacing: 1px; }
+  .header-banner p { font-size: 16px; }
+
+  .table-container { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+  
+  .table-blue { background-color: #eaf2fb; color: #444; border-radius: 8px; overflow: hidden; }
+  .table-blue th { background-color: #b3cef0; padding: 12px 10px; border: 1px solid #a3c2e8; font-weight: normal; }
+  .table-blue td { padding: 10px; border-bottom: 1px solid #d0e1f5; border-left: 1px solid #d0e1f5; border-right: 1px solid #d0e1f5; }
+  .table-blue td:last-child { text-align: center; font-weight: 500; color: #5b4fc8; }
+
+  .haz-grid { display: flex; gap: 10px; margin-bottom: 20px; }
+  .haz-item { flex: 1; background: #f4f6fc; border-radius: 8px; padding: 15px 10px; text-align: center; }
+  .haz-symbol { font-size: 18px; font-weight: 700; color: #7b8df4; margin-bottom: 5px; }
+  .haz-name { font-size: 12px; color: #666; margin-bottom: 5px; }
+  .haz-status { font-size: 12px; color: #4a6ad9; font-weight: 600; }
+  
+  .substance-title { font-size: 14px; color: #555; margin-bottom: 10px; font-weight: 600; }
+  .substance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .substance-item { background: #fdf2f2; border-radius: 8px; padding: 15px 10px; text-align: center; color: #b33e3e; }
+  .substance-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .substance-formula { font-size: 11px; color: #a55; }
+
+  .agent-row { display: flex; gap: 20px; margin-top: 10px; }
+  .agent-pill { flex: 1; text-align: center; background-color: #e6f7e6; color: #2e7d32; padding: 8px 0; border-radius: 20px; font-size: 14px; font-weight: 500; }
+
+  .bottom-icons {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 24px;
+    background-color: #ffffff;
+    padding: 24px 20px;
+    border-radius: 12px;
+    margin-top: 15px;
+  }
+  .bottom-icons svg {
+    display: block;
+    height: 42px;
+    width: 50px;
+    flex: 0 1 50px;
+    overflow: visible;
+  }
+  .bottom-icons .ce-icon {
+    width: 66px;
+    flex-basis: 66px;
+    height: 42px;
+  }
+  @media (max-width: 380px) {
+    .bottom-icons { gap: 12px; padding: 20px 12px; }
+    .bottom-icons svg { width: 42px; flex-basis: 42px; height: 36px; }
+    .bottom-icons .ce-icon { width: 58px; flex-basis: 58px; height: 36px; }
+  }
+  
+  .footer-text {
+    text-align: center;
+    font-size: 11px;
+    color: #999;
+    line-height: 1.6;
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+
+  details.card { cursor: pointer; padding: 0; }
+  summary.card-header {
+    display: flex; align-items: center; font-weight: 600; font-size: 14px;
+    padding: 15px 20px; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .arrow-icon {
+    display: inline-block; width: 0; height: 0;
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+    border-left: 6px solid currentColor; margin-right: 10px;
+    transition: transform 0.3s ease; flex-shrink: 0;
+  }
+  details[open] .arrow-icon { transform: rotate(90deg); }
+  .card-content { padding: 0 20px 15px 40px; font-size: 14px; cursor: text; }
+
+  .card-green { background-color: #e9f7ef; color: #1e7e46; border-radius: 12px; }
+  .card-yellow { background-color: #fdf4cd; color: #8c6a08; border-radius: 12px; }
+  
+  .card-green .card-content h4 { margin: 15px 0 5px 0; font-size: 14px; color: #155f33; }
+  .card-green .card-content p { margin-bottom: 10px; color: #333; font-size: 13px; }
+  .card-green .card-content ul { margin: 5px 0 15px 0; padding-left: 20px; color: #444; font-size: 13px; }
+  .card-green .card-content li { margin-bottom: 6px; }
+
+  .card-yellow ol { margin: 0; padding-left: 15px; color: #7a5f11; }
+  .card-yellow li { margin-bottom: 4px; }
+  .warning-icon { margin-right: 6px; }
+
+  .card-purple { background-color: #f6f3fc; border-radius: 12px; }
+  .view-btn {
+    display: inline-flex; align-items: center; background-color: #e4e5ff; color: #5b4fc8;
+    border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    text-decoration: none; cursor: pointer; transition: background 0.2s;
+  }
+  .view-btn:hover { background-color: #d5d7ff; }
+  .view-btn svg { width: 14px; height: 14px; margin-right: 6px; fill: currentColor; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <div class="lang-bar" id="langBar">
+    <button class="lang-btn active" data-lang="en"><img src="https://flagcdn.com/gb.svg" alt="EN"> EN</button>
+    <button class="lang-btn" data-lang="de"><img src="https://flagcdn.com/de.svg" alt="DE"> DE</button>
+    <button class="lang-btn" data-lang="fr"><img src="https://flagcdn.com/fr.svg" alt="FR"> FR</button>
+    <button class="lang-btn" data-lang="es"><img src="https://flagcdn.com/es.svg" alt="ES"> ES</button>
+    <button class="lang-btn" data-lang="it"><img src="https://flagcdn.com/it.svg" alt="IT"> IT</button>
+    <button class="lang-btn" data-lang="nl"><img src="https://flagcdn.com/nl.svg" alt="NL"> NL</button>
+    <button class="lang-btn" data-lang="pt"><img src="https://flagcdn.com/pt.svg" alt="PT"> PT</button>
+    <button class="lang-btn" data-lang="pl"><img src="https://flagcdn.com/pl.svg" alt="PL"> PL</button>
+    <button class="lang-btn" data-lang="sv"><img src="https://flagcdn.com/se.svg" alt="SV"> SV</button>
+    <button class="lang-btn" data-lang="da"><img src="https://flagcdn.com/dk.svg" alt="DA"> DA</button>
+    <button class="lang-btn" data-lang="fi"><img src="https://flagcdn.com/fi.svg" alt="FI"> FI</button>
+    <button class="lang-btn" data-lang="no"><img src="https://flagcdn.com/no.svg" alt="NO"> NO</button>
+    <button class="lang-btn" data-lang="hr"><img src="https://flagcdn.com/hr.svg" alt="HR"> HR</button>
+    <button class="lang-btn" data-lang="zh"><img src="https://flagcdn.com/cn.svg" alt="CN"> 中文</button>
+  </div>
+
+  <div class="header-banner">
+    <h1 data-i18n="header_title">DZ 18650</h1>
+    <p data-i18n="header_subtitle">Lithium-ion Battery</p>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="manu_title">Manufacturer</div>
+    <div style="font-weight: 600; font-size: 15px; margin-bottom: 5px;" data-i18n="manu_name">Shenzhen Da zheng Energy Co., LTD.</div>
+    <div class="text-muted" style="margin-bottom: 10px;" data-i18n="manu_address">
+      509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lian community, Longgang Street, Longgang District, Shenzhen City, Guangdong Province, China.
+    </div>
+    <div class="row"><div class="col-label" data-i18n="lbl_phone">Phone:</div><div class="col-value">+86 15112356663</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_mobile">Mobile:</div><div class="col-value">+86 15112356663</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_contact">Contact:</div><div class="col-value" data-i18n="manu_contact_name">Cen Yingshun</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_email">Email:</div><div class="col-value">41536882@qq.com</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_website">Website:</div><div class="col-value">https://dazhengnengyuan.1688.com</div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="batt_id_title">Battery ID</div>
+    <div class="row"><div class="col-label" data-i18n="lbl_product">Product</div><div class="col-value" data-i18n="val_product">Lithium-ion Battery</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_batt_cat">Battery category</div><div class="col-value" data-i18n="val_batt_cat">Portable battery</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_model">Model</div><div class="col-value">18650</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_batch">Batch</div><div class="col-value">2612-18650-1800-1</div></div>
+    
+    <div style="height: 1px; background: #eee; margin: 15px 0;"></div>
+    
+    <div class="section-title" data-i18n="manu_fac_title">Manufacturing</div>
+    <div class="row"><div class="col-label" data-i18n="lbl_place">Place</div><div class="col-value" data-i18n="val_place">Shenzhen, Guangdong, China</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_date">Date</div><div class="col-value" data-i18n="val_date">December 2026</div></div>
+
+    <div style="height: 1px; background: #eee; margin: 15px 0;"></div>
+    
+    <div class="section-title" data-i18n="spec_title">Specifications</div>
+    <div class="row"><div class="col-label" data-i18n="lbl_weight">Weight</div><div class="col-value">44 g</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_voltage">Voltage</div><div class="col-value">3.7V</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_capacity">Capacity</div><div class="col-value">1800mAh / 6.66Wh</div></div>
+    <div class="row"><div class="col-label" data-i18n="lbl_chem">Chemistry</div><div class="col-value" data-i18n="val_chem">Li-ion LCO</div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="hazard_title">Hazardous Substances</div>
+    
+    <div class="haz-grid">
+      <div class="haz-item">
+        <div class="haz-symbol">Hg</div>
+        <div class="haz-name" data-i18n="tbl_mer">Mercury</div>
+        <div class="haz-status" data-i18n="val_nd">Not Detected</div>
+      </div>
+      <div class="haz-item">
+        <div class="haz-symbol">Cd</div>
+        <div class="haz-name" data-i18n="tbl_cad">Cadmium</div>
+        <div class="haz-status" data-i18n="val_nd">Not Detected</div>
+      </div>
+      <div class="haz-item">
+        <div class="haz-symbol">Pb</div>
+        <div class="haz-name" data-i18n="tbl_lead">Lead</div>
+        <div class="haz-status" data-i18n="val_nd">Not Detected</div>
+      </div>
+    </div>
+
+    <div class="substance-title" data-i18n="haz_contains_title">Contains the following hazardous substances</div>
+    <div class="substance-grid">
+      <!-- 修改点：只保留两项 -->
+      <div class="substance-item">
+        <div class="substance-name" data-i18n="sub_lco">Lithium Cobalt Oxide</div>
+        <div class="substance-formula">LiCoO<sub>2</sub></div>
+      </div>
+      <div class="substance-item">
+        <div class="substance-name" data-i18n="sub_lipf6">Lithium Hexafluorophosphate</div>
+        <div class="substance-formula">LiPF<sub>6</sub></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="ext_title">Extinguishing Agents</div>
+    <div class="agent-row">
+      <div class="agent-pill" data-i18n="ext_water">Water</div>
+      <div class="agent-pill" data-i18n="ext_sand">Dry Sand</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" style="line-height: 1.3; margin-bottom: 15px;" data-i18n="chem_title">Chemical Composition (Critical Raw Materials >0.1%)</div>
+    <div class="table-container">
+      <table class="table-blue">
+        <tr>
+          <th style="text-align: left; padding-left: 15px;" data-i18n="chem_name">Chemical Name</th>
+          <th data-i18n="chem_mass">Mass %</th>
+        </tr>
+        <!-- 修改点：按截图更新表格数据 -->
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_al">Aluminium</td><td>5-10%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_cu">Copper</td><td>7-13%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_li">Lithium</td><td>1.5-4.2%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_gra">Graphite</td><td>10-30%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_ni">Nickel</td><td>1-5%</td></tr>
+        <tr><td style="text-align: left; padding-left: 15px;" data-i18n="chem_co">Cobalt</td><td>9.0-24.1%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  
+  <details class="card card-green">
+    <summary class="card-header">
+      <span class="arrow-icon"></span>
+      <span data-i18n="green_title">Information Regarding Prevention and Management of Waste Lithium-Ion Batteries</span>
+    </summary>
+    <div class="card-content">
+      <h4 data-i18n="green_a">a) Waste Prevention</h4>
+      <p data-i18n="green_a_desc">To help prevent battery waste and extend battery service life:</p>
+      <ul>
+        <li data-i18n="green_a_li1">Charge and use the battery only as described in this manual.</li>
+        <li data-i18n="green_a_li2">Store the product in a cool, dry place away from direct sunlight, excessive heat, moisture and corrosive environments.</li>
+        <li data-i18n="green_a_li3">Avoid dropping, crushing, puncturing, dismantling, modifying or exposing the battery to excessive mechanical shock.</li>
+        <li data-i18n="green_a_li4">Do not expose the battery to fire or temperatures exceeding the specified operating or storage limits.</li>
+        <li data-i18n="green_a_li5">Proper use, charging and storage will help maximise battery life and reduce waste.</li>
+      </ul>
+      <h4 data-i18n="green_b">b) Separate Collection of Waste Batteries</h4>
+      <p data-i18n="green_b_desc">Do not dispose of lithium-ion batteries with household waste.</p>
+      <ul>
+        <li data-i18n="green_b_li1">At the end of the battery's service life, dispose of it through designated battery collection points or authorised recycling facilities in accordance with local regulations.</li>
+        <li data-i18n="green_b_li2">Where available, use retailer, municipal or producer take-back schemes for waste batteries.</li>
+      </ul>
+      <h4 data-i18n="green_c">c) Collection, Take-Back, Re-use, Repurposing and Treatment</h4>
+      <p data-i18n="green_c_desc">Waste lithium-ion batteries should be collected separately to enable preparation for re-use, repurposing where appropriate, recycling and material recovery.</p>
+      <ul>
+        <li data-i18n="green_c_li1">Separate collection helps conserve valuable raw materials and reduces environmental impacts.</li>
+        <li data-i18n="green_c_li2">Collection and treatment services are available through authorised collection points and recycling facilities.</li>
+      </ul>
+      <h4 data-i18n="green_d">d) Safety Instructions for Handling Waste Batteries</h4>
+      <p data-i18n="green_d_desc">Handle waste batteries carefully to prevent short circuits, fire or leakage.</p>
+      <ul>
+        <li data-i18n="green_d_li1">Do not crush, puncture, dismantle, incinerate or expose waste batteries to excessive heat.</li>
+        <li data-i18n="green_d_li2">If the battery is damaged, swollen, leaking or overheating, discontinue use immediately and dispose of it through an authorised collection facility.</li>
+        <li data-i18n="green_d_li3">Where practical, cover exposed battery terminals with insulating tape before disposal.</li>
+        <li data-i18n="green_d_li4">Store waste batteries in a cool, dry place away from metal objects and combustible materials until they are recycled.</li>
+      </ul>
+      <h4 data-i18n="green_e">e) Meaning of Labels and Symbols</h4>
+      <ul>
+        <li data-i18n="green_e_li1"><strong>Crossed-out wheeled bin symbol:</strong> Indicates that the battery must not be disposed of with household waste and must be collected separately for recycling.</li>
+        <li data-i18n="green_e_li2"><strong>CE marking:</strong> Indicates that the product complies with the applicable European Union legislation and conformity assessment requirements.</li>
+      </ul>
+      <h4 data-i18n="green_f">f) Environmental and Health Impact of Hazardous Substances</h4>
+      <p data-i18n="green_f_desc">Lithium-ion batteries contain substances that may present risks to human health and the environment if improperly handled or disposed of.</p>
+      <ul>
+        <li data-i18n="green_f_li1">Never dispose of batteries in fire, household waste or the natural environment.</li>
+        <li data-i18n="green_f_li2">Proper collection and recycling help prevent environmental pollution, reduce safety risks and enable the recovery of valuable materials for future use.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="card card-yellow">
+    <summary class="card-header">
+      <span class="arrow-icon"></span>
+      <span class="warning-icon">⚠️</span>
+      <span data-i18n="yellow_title">Safety Warning</span>
+    </summary>
+    <div class="card-content">
+      <ol>
+        <li data-i18n="yellow_li1">Keep away from high temperatures.</li>
+        <li data-i18n="yellow_li2">Do not use if submerged in water.</li>
+        <li data-i18n="yellow_li3">Do not open, crush, pierce, or burn.</li>
+        <li data-i18n="yellow_li4">Stop use if swollen or damaged.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="card card-purple">
+    <div class="section-title" data-i18n="doc_title" style="font-size: 15px; color: #4a4458; margin-bottom: 8px;">Declaration of Conformity</div>
+    <p class="text-muted" data-i18n="doc_desc" style="margin-bottom: 15px; line-height: 1.5; color: #666; font-size: 13px;">
+      This product complies with the requirements of the applicable European Union legislation. The Declaration of Conformity (DoC) can be viewed below; the PDF is available on the declaration page.
+    </p>
+    <a href="design/assets/Neck fan EU declaration of conformity DoC.pdf" target="_blank" class="view-btn">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/>
+      </svg>
+      <span data-i18n="doc_btn">View</span>
+    </a>
+  </div>
+
+  <style>
+  .bottom-icons{display:flex;justify-content:center;align-items:center;gap:42px;background:#fff;padding:20px;border-radius:12px;margin-top:15px}
+  .bottom-icons svg{height:40px;width:auto;max-width:60px;display:block}
+  @media(max-width:420px){.bottom-icons{gap:28px}}
+  </style>
+  <div class="bottom-icons" aria-label="Compliance symbols">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="362 280 75 58" role="img" aria-label="CE" focusable="false">
+      <defs><clipPath id="clip-path1" clipPathUnits="userSpaceOnUse"><path d="M 0,419.528 H 595.276 V 0 H 0 Z" transform="translate(-291.79671,-173.5544)"/></clipPath><clipPath id="clip-path3" clipPathUnits="userSpaceOnUse"><path d="M 0,419.528 H 595.276 V 0 H 0 Z" transform="translate(-325.55451,-202.45221)"/></clipPath></defs><path d="m 0,0 c -7.865,0 -14.244,6.47 -14.244,14.449 0,7.979 6.379,14.449 14.244,14.449 0.363,0 0.721,-0.028 1.076,-0.056 v 5.235 C 0.721,34.097 0.361,34.111 0,34.111 c -10.704,0 -19.382,-8.803 -19.382,-19.662 0,-10.859 8.678,-19.662 19.382,-19.662 0.361,0 0.721,0.014 1.076,0.033 V 0.055 C 0.721,0.028 0.363,0 0,0" style="fill:#231f20;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="matrix(1.3333333,0,0,-1.3333333,389.06227,327.9648)" clip-path="url(#clip-path1)"/><path d="M 0,0 C 0.363,0 0.721,-0.028 1.076,-0.056 V 5.18 C 0.721,5.199 0.361,5.213 0,5.213 c -10.704,0 -19.382,-8.803 -19.382,-19.662 0,-10.859 8.678,-19.662 19.382,-19.662 0.361,0 0.721,0.014 1.076,0.033 v 5.236 C 0.721,-28.87 0.363,-28.898 0,-28.898 c -6.897,0 -12.648,4.975 -13.961,11.578 h 11.447 v 5.743 H -13.961 C -12.648,-4.975 -6.897,0 0,0" style="fill:#231f20;fill-opacity:1;fill-rule:nonzero;stroke:none" transform="matrix(1.3333333,0,0,-1.3333333,434.07267,289.4344)" clip-path="url(#clip-path3)"/></svg>
+    <svg role="img" aria-label="WEEE" focusable="false" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="190" height="180" viewBox="330 210 190 180">
+      <defs><clipPath id="clip-0"><path clip-rule="nonzero" d="M 0.808594 0.0585938 L 191.054688 0.0585938 L 191.054688 200.042969 L 0.808594 200.042969 Z M 0.808594 0.0585938 "/></clipPath><clipPath id="clip-1"><rect x="0" y="0" width="192" height="201"/></clipPath><g id="source-5" clip-path="url(#clip-1)"><g clip-path="url(#clip-0)"><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 75.617188 162.894531 C 76.109375 162.734375 76.453125 162.523438 76.800781 162.523438 C 87.910156 162.507812 99.019531 162.457031 110.128906 162.601562 C 111.222656 162.617188 112.546875 163.625 113.351562 164.535156 C 121.042969 173.234375 135.476562 170.570312 139.289062 159.648438 C 139.925781 157.824219 140.261719 155.890625 140.9375 153.21875 C 151.527344 163.40625 161.660156 173.15625 171.582031 182.703125 C 172.371094 179.785156 171.238281 177.21875 168.652344 174.652344 C 156.789062 162.859375 145.15625 150.839844 133.359375 138.980469 C 131.640625 137.246094 130.949219 135.59375 131.167969 133.066406 C 132.734375 114.789062 134.160156 96.492188 135.539062 78.195312 C 136.003906 72.050781 135.878906 72.039062 142.203125 72.03125 C 143.453125 72.03125 144.707031 71.941406 145.949219 72.046875 C 148.265625 72.238281 148.984375 71.1875 148.933594 68.960938 C 148.835938 64.59375 149.089844 60.214844 148.929688 55.851562 C 148.832031 53.242188 149.800781 51.464844 151.628906 49.679688 C 157.519531 43.925781 163.15625 37.90625 169.0625 32.167969 C 171.851562 29.460938 171.246094 26.613281 169.980469 23.125 C 168.53125 24.097656 167.730469 25.5625 166.605469 26.710938 C 158.753906 34.734375 150.871094 42.730469 142.890625 50.625 C 141.875 51.628906 140.234375 51.992188 138.453125 52.863281 L 138.453125 46.382812 C 139.835938 46.292969 141.226562 46.617188 141.996094 46.070312 C 143.914062 44.710938 146.480469 43.21875 147.03125 41.28125 C 147.535156 39.515625 146.308594 36.28125 144.777344 35.183594 C 143.121094 33.992188 140.230469 34.519531 137.878906 34.300781 C 136.695312 34.1875 135.074219 34.539062 134.398438 33.894531 C 130.183594 29.875 125.039062 27.863281 119.617188 26.183594 C 117.050781 25.390625 113.308594 26.429688 112.5 22.261719 C 112.457031 22.023438 111.636719 21.800781 111.175781 21.796875 C 102.972656 21.769531 94.769531 21.777344 87.492188 21.777344 C 86.066406 23.410156 85.3125 25.105469 84.328125 25.253906 C 80.433594 25.835938 76.464844 25.9375 72.246094 26.234375 C 72.304688 23.210938 71.175781 22.1875 68.414062 22.265625 C 65.652344 22.34375 65.824219 23.878906 65.296875 25.773438 C 64.855469 27.351562 63.328125 28.714844 62.078125 29.964844 C 58.90625 33.128906 53.046875 33.558594 52.492188 39.445312 C 52.464844 39.746094 51.273438 39.816406 50.964844 40.242188 C 50.253906 41.21875 49.226562 42.398438 49.324219 43.402344 C 49.410156 44.339844 50.742188 45.195312 51.605469 46.003906 C 52.183594 46.546875 53.40625 46.871094 53.476562 47.410156 C 53.964844 51.109375 54.226562 54.835938 54.609375 59.125 C 41.921875 46.910156 29.886719 35.324219 18.003906 23.890625 C 17.179688 27.46875 18.273438 30.507812 21.328125 33.433594 C 30.253906 41.980469 38.65625 51.074219 47.691406 59.5 C 53.035156 64.484375 56.238281 69.664062 56.679688 77.351562 C 57.691406 94.910156 59.804688 112.402344 61.226562 129.941406 C 61.371094 131.71875 60.308594 134.078125 59.023438 135.402344 C 46.25 148.570312 33.359375 161.625 20.382812 174.59375 C 17.890625 177.078125 17.65625 179.597656 19.003906 183.832031 C 33.765625 169.007812 48 154.71875 62.597656 140.058594 C 62.847656 143.160156 62.707031 145.832031 63.347656 148.304688 C 64.644531 153.34375 61.386719 159.542969 67.140625 163.507812 C 67.511719 163.761719 67.214844 164.941406 67.285156 165.683594 C 67.375 166.632812 67.523438 167.570312 67.644531 168.527344 L 75.152344 168.527344 C 75.316406 166.519531 75.46875 164.703125 75.617188 162.894531 M 191.054688 200.039062 L 0.808594 200.039062 L 0.808594 0.0585938 L 191.054688 0.0585938 Z M 191.054688 200.039062 "/></g><path fill-rule="nonzero" fill="rgb(13.725281%, 12.156677%, 12.548828%)" fill-opacity="1" d="M 107.511719 30.222656 C 106.558594 27.433594 104.808594 27.109375 94.152344 27.792969 C 93.117188 27.859375 92.132812 28.6875 91.125 29.160156 C 91.292969 29.515625 91.460938 29.871094 91.625 30.222656 Z M 144.703125 67.90625 L 144.703125 57.300781 C 138.324219 61.769531 136.335938 64.429688 136.753906 67.90625 Z M 125.347656 164.8125 C 131.027344 164.738281 135.542969 160.210938 135.535156 154.597656 C 135.53125 148.878906 131.042969 144.320312 125.429688 144.324219 C 119.308594 144.328125 114.667969 148.945312 114.789062 154.902344 C 114.90625 160.359375 119.730469 164.890625 125.347656 164.8125 M 113.355469 31.585938 C 112.148438 32.390625 110.957031 33.851562 109.726562 33.890625 C 102.878906 34.097656 96.015625 33.984375 89.160156 33.902344 C 88.40625 33.890625 87.644531 33.394531 86.902344 33.074219 C 85.714844 32.558594 84.566406 31.621094 83.359375 31.546875 C 81.269531 31.421875 79.148438 31.96875 77.039062 31.953125 C 74.230469 31.9375 71.808594 32.21875 71.808594 35.945312 C 70.042969 35.945312 68.335938 36.421875 67.117188 35.851562 C 64.386719 34.574219 62.613281 35.921875 60.878906 37.507812 C 60.035156 38.285156 59.507812 39.40625 58.835938 40.371094 C 60.011719 40.773438 61.1875 41.523438 62.367188 41.527344 C 84.183594 41.578125 106 41.546875 127.816406 41.515625 C 129.117188 41.515625 130.417969 41.378906 132.476562 41.265625 C 127.621094 33.480469 120.324219 32.214844 113.355469 31.585938 M 66.882812 125.03125 C 74.617188 118.160156 82.769531 110.921875 90.203125 104.324219 C 80.457031 94.335938 71.367188 85.019531 62.042969 75.464844 C 63.714844 92.605469 65.371094 109.546875 66.882812 125.03125 M 98.640625 103.570312 C 107.296875 112.523438 116.023438 121.546875 125.496094 131.339844 C 127.007812 111.097656 128.429688 92.09375 129.886719 72.644531 C 119.207031 83.214844 109.09375 93.222656 98.640625 103.570312 M 94.769531 107.824219 C 94.230469 108.117188 93.84375 108.230469 93.59375 108.480469 C 85.511719 116.605469 77.429688 124.734375 69.390625 132.90625 C 68.824219 133.480469 68.222656 134.40625 68.261719 135.136719 C 68.675781 142.171875 69.21875 149.199219 69.746094 156.488281 C 82.433594 156.488281 94.628906 156.546875 106.8125 156.359375 C 107.640625 156.347656 109.003906 154.570312 109.164062 153.476562 C 110.335938 145.5 114.773438 140.675781 122.558594 138.816406 C 123.308594 138.636719 124.039062 138.371094 124.800781 138.140625 C 114.699219 127.941406 104.820312 117.96875 94.769531 107.824219 M 93.683594 98.921875 C 103.824219 89.132812 113.3125 79.5625 123.289062 70.535156 C 127.753906 66.488281 130.042969 62.234375 129.175781 56.261719 C 129.007812 55.113281 129.207031 52.980469 129.71875 52.8125 C 134.945312 51.132812 131.410156 47.261719 132.664062 44.277344 L 59.140625 44.277344 C 59.820312 51.445312 60.378906 58.359375 61.222656 65.238281 C 61.363281 66.414062 62.582031 67.566406 63.511719 68.519531 C 68.21875 73.339844 72.992188 78.085938 77.742188 82.863281 C 83.175781 88.332031 88.605469 93.804688 93.683594 98.921875 M 75.617188 162.894531 C 75.464844 164.703125 75.316406 166.523438 75.148438 168.527344 L 67.644531 168.527344 C 67.519531 167.574219 67.375 166.632812 67.285156 165.683594 C 67.214844 164.941406 67.511719 163.761719 67.140625 163.507812 C 61.386719 159.542969 64.644531 153.347656 63.347656 148.304688 C 62.710938 145.832031 62.851562 143.160156 62.597656 140.058594 C 48 154.71875 33.765625 169.007812 19.003906 183.832031 C 17.65625 179.601562 17.890625 177.078125 20.382812 174.59375 C 33.359375 161.625 46.25 148.570312 59.023438 135.402344 C 60.308594 134.078125 61.367188 131.71875 61.226562 129.941406 C 59.804688 112.402344 57.691406 94.910156 56.679688 77.351562 C 56.234375 69.664062 53.035156 64.484375 47.6875 59.496094 C 38.660156 51.074219 30.253906 41.980469 21.328125 33.4375 C 18.273438 30.507812 17.179688 27.46875 18.003906 23.890625 C 29.886719 35.324219 41.921875 46.910156 54.609375 59.125 C 54.226562 54.835938 53.964844 51.109375 53.476562 47.410156 C 53.40625 46.871094 52.183594 46.546875 51.605469 46.003906 C 50.742188 45.199219 49.410156 44.339844 49.324219 43.402344 C 49.226562 42.398438 50.253906 41.21875 50.964844 40.242188 C 51.273438 39.816406 52.464844 39.746094 52.492188 39.445312 C 53.046875 33.558594 58.90625 33.128906 62.078125 29.960938 C 63.328125 28.714844 64.855469 27.351562 65.296875 25.773438 C 65.824219 23.878906 65.652344 22.34375 68.414062 22.265625 C 71.175781 22.1875 72.304688 23.210938 72.246094 26.234375 C 76.464844 25.9375 80.433594 25.835938 84.324219 25.253906 C 85.3125 25.105469 86.066406 23.410156 87.492188 21.777344 C 94.769531 21.777344 102.972656 21.769531 111.175781 21.796875 C 111.632812 21.800781 112.453125 22.023438 112.5 22.261719 C 113.308594 26.429688 117.050781 25.390625 119.617188 26.183594 C 125.039062 27.863281 130.183594 29.875 134.398438 33.894531 C 135.074219 34.539062 136.695312 34.191406 137.875 34.300781 C 140.230469 34.519531 143.121094 33.992188 144.777344 35.183594 C 146.308594 36.28125 147.53125 39.515625 147.03125 41.28125 C 146.480469 43.21875 143.917969 44.710938 141.996094 46.070312 C 141.222656 46.617188 139.835938 46.292969 138.453125 46.382812 L 138.453125 52.863281 C 140.234375 51.992188 141.875 51.625 142.890625 50.625 C 150.871094 42.730469 158.753906 34.734375 166.609375 26.710938 C 167.730469 25.5625 168.53125 24.097656 169.980469 23.125 C 171.246094 26.613281 171.851562 29.460938 169.0625 32.167969 C 163.15625 37.90625 157.519531 43.929688 151.628906 49.683594 C 149.800781 51.464844 148.832031 53.238281 148.929688 55.851562 C 149.09375 60.214844 148.835938 64.59375 148.933594 68.960938 C 148.984375 71.1875 148.265625 72.238281 145.949219 72.046875 C 144.707031 71.941406 143.453125 72.027344 142.203125 72.03125 C 135.882812 72.039062 136.003906 72.050781 135.539062 78.195312 C 134.160156 96.492188 132.734375 114.785156 131.167969 133.066406 C 130.949219 135.589844 131.636719 137.246094 133.359375 138.980469 C 145.15625 150.839844 156.789062 162.859375 168.652344 174.652344 C 171.238281 177.222656 172.371094 179.785156 171.582031 182.703125 C 161.660156 173.15625 151.527344 163.40625 140.9375 153.21875 C 140.265625 155.890625 139.929688 157.824219 139.289062 159.648438 C 135.472656 170.570312 121.042969 173.238281 113.351562 164.539062 C 112.542969 163.625 111.222656 162.617188 110.128906 162.601562 C 99.019531 162.457031 87.910156 162.507812 76.800781 162.523438 C 76.453125 162.523438 76.109375 162.734375 75.617188 162.894531 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 91.21875 79.445312 C 97.710938 79.445312 104.011719 79.496094 110.3125 79.367188 C 110.960938 79.351562 112.046875 78.320312 112.136719 77.652344 C 112.378906 75.824219 112.363281 73.914062 112.109375 72.085938 C 112.011719 71.386719 111 70.285156 110.386719 70.269531 C 104.082031 70.136719 97.773438 70.1875 91.21875 70.1875 Z M 93.679688 98.921875 C 88.601562 93.804688 83.175781 88.332031 77.742188 82.863281 C 72.992188 78.085938 68.21875 73.339844 63.511719 68.519531 C 62.582031 67.566406 61.363281 66.414062 61.222656 65.238281 C 60.382812 58.359375 59.820312 51.445312 59.140625 44.277344 L 132.664062 44.277344 C 131.410156 47.261719 134.945312 51.132812 129.71875 52.8125 C 129.207031 52.980469 129.007812 55.113281 129.175781 56.261719 C 130.042969 62.234375 127.753906 66.488281 123.289062 70.53125 C 113.3125 79.5625 103.824219 89.132812 93.679688 98.921875 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 94.769531 107.824219 C 104.820312 117.96875 114.699219 127.941406 124.800781 138.140625 C 124.039062 138.371094 123.308594 138.636719 122.558594 138.816406 C 114.773438 140.675781 110.335938 145.5 109.164062 153.476562 C 109.003906 154.570312 107.640625 156.347656 106.816406 156.359375 C 94.625 156.546875 82.433594 156.488281 69.746094 156.488281 C 69.21875 149.199219 68.675781 142.167969 68.261719 135.132812 C 68.222656 134.40625 68.824219 133.480469 69.390625 132.90625 C 77.429688 124.734375 85.511719 116.605469 93.59375 108.480469 C 93.84375 108.230469 94.230469 108.117188 94.769531 107.824219 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 98.640625 103.570312 C 109.09375 93.222656 119.207031 83.214844 129.886719 72.644531 C 128.429688 92.09375 127.007812 111.097656 125.496094 131.339844 C 116.023438 121.546875 107.296875 112.523438 98.640625 103.570312 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 66.882812 125.03125 C 65.371094 109.546875 63.714844 92.605469 62.042969 75.464844 C 71.367188 85.019531 80.457031 94.335938 90.203125 104.324219 C 82.769531 110.921875 74.617188 118.160156 66.882812 125.03125 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 113.355469 31.589844 C 120.324219 32.214844 127.621094 33.480469 132.476562 41.265625 C 130.417969 41.378906 129.117188 41.515625 127.816406 41.515625 C 106 41.546875 84.183594 41.578125 62.367188 41.527344 C 61.1875 41.523438 60.011719 40.773438 58.835938 40.371094 C 59.507812 39.40625 60.035156 38.285156 60.878906 37.511719 C 62.613281 35.921875 64.386719 34.574219 67.117188 35.851562 C 68.335938 36.421875 70.042969 35.945312 71.808594 35.945312 C 71.808594 32.21875 74.230469 31.9375 77.039062 31.953125 C 79.148438 31.96875 81.269531 31.421875 83.359375 31.546875 C 84.566406 31.621094 85.714844 32.558594 86.902344 33.074219 C 87.644531 33.394531 88.40625 33.890625 89.160156 33.902344 C 96.015625 33.984375 102.878906 34.097656 109.726562 33.886719 C 110.957031 33.851562 112.148438 32.390625 113.355469 31.589844 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 125.179688 159.117188 C 127.71875 158.894531 129.445312 157.6875 129.375 154.957031 C 129.308594 152.292969 127.628906 150.867188 125.042969 150.90625 C 122.625 150.941406 121.03125 152.289062 121.03125 154.828125 C 121.03125 157.457031 122.492188 158.917969 125.179688 159.117188 M 125.347656 164.8125 C 119.730469 164.890625 114.90625 160.359375 114.789062 154.902344 C 114.667969 148.945312 119.308594 144.328125 125.429688 144.324219 C 131.042969 144.320312 135.53125 148.878906 135.535156 154.597656 C 135.542969 160.210938 131.027344 164.738281 125.347656 164.8125 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 144.703125 67.90625 L 136.753906 67.90625 C 136.332031 64.429688 138.328125 61.769531 144.703125 57.300781 Z M 144.703125 67.90625 "/><path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 107.511719 30.222656 L 91.625 30.222656 C 91.460938 29.871094 91.292969 29.515625 91.125 29.160156 C 92.132812 28.6875 93.117188 27.859375 94.152344 27.792969 C 104.808594 27.109375 106.558594 27.433594 107.511719 30.222656 "/><path fill-rule="nonzero" fill="rgb(13.725281%, 12.156677%, 12.548828%)" fill-opacity="1" d="M 91.21875 79.445312 L 91.21875 70.1875 C 97.773438 70.1875 104.082031 70.136719 110.386719 70.269531 C 111 70.285156 112.011719 71.386719 112.109375 72.085938 C 112.363281 73.914062 112.378906 75.824219 112.136719 77.652344 C 112.046875 78.320312 110.960938 79.351562 110.3125 79.367188 C 104.011719 79.496094 97.710938 79.445312 91.21875 79.445312 "/><path fill-rule="nonzero" fill="rgb(13.725281%, 12.156677%, 12.548828%)" fill-opacity="1" d="M 125.179688 159.117188 C 122.492188 158.917969 121.03125 157.457031 121.03125 154.828125 C 121.03125 152.289062 122.625 150.941406 125.042969 150.90625 C 127.628906 150.867188 129.308594 152.292969 129.375 154.957031 C 129.445312 157.6875 127.71875 158.894531 125.179688 159.117188 "/></g></defs><use xlink:href="#source-5" transform="matrix(1, 0, 0, 1, 325, 197)"/></svg>
+  </div>
+
+  <div class="footer-text" data-i18n="footer_text">
+    Shenzhen Da zheng Energy Co., LTD.<br>
+    Compliant with Regulation (EU) 2023/1542 (EU Battery Regulation)
+  </div>
+
+</div>
+
+<script>
+  const translations = {
+    en: {
+      header_title: "DZ 18650", header_subtitle: "Lithium-ion Battery",
+      manu_title: "Manufacturer", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lian community, Longgang Street, Longgang District, Shenzhen City, Guangdong Province, China.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Phone:", lbl_mobile: "Mobile:", lbl_contact: "Contact:", lbl_email: "Email:", lbl_website: "Website:",
+      batt_id_title: "Battery ID", lbl_product: "Product", val_product: "Lithium-ion Battery", lbl_batt_cat: "Battery category", val_batt_cat: "Portable battery", lbl_model: "Model", lbl_batch: "Batch",
+      manu_fac_title: "Manufacturing", lbl_place: "Place", val_place: "Shenzhen, Guangdong, China", lbl_date: "Date", val_date: "December 2026",
+      spec_title: "Specifications", lbl_weight: "Weight", lbl_size: "Size (mm) L*W", lbl_voltage: "Voltage", lbl_capacity: "Capacity", lbl_chem: "Chemistry", val_chem: "Li-ion LCO",
+      hazard_title: "Hazardous Substances", val_nd: "Not Detected", tbl_lead: "Lead", tbl_cad: "Cadmium", tbl_mer: "Mercury",
+      haz_contains_title: "Contains the following hazardous substances",
+      sub_lco: "Lithium Cobalt Oxide", sub_lipf6: "Lithium Hexafluorophosphate",
+      ext_title: "Extinguishing Agents", ext_water: "Water", ext_sand: "Dry Sand",
+      chem_title: "Chemical Composition (Critical Raw Materials >0.1%)", chem_name: "Chemical Name", chem_mass: "Mass %", chem_li: "Lithium", chem_fe: "Fe", chem_gra: "Graphite", chem_al: "Aluminium", chem_cu: "Copper", chem_ni: "Nickel", chem_co: "Cobalt",
+      green_title: "Information Regarding Prevention and Management of Waste Lithium-Ion Batteries",
+      green_a: "a) Waste Prevention", green_a_desc: "To help prevent battery waste and extend battery service life:",
+      green_a_li1: "Charge and use the battery only as described in this manual.", green_a_li2: "Store the product in a cool, dry place away from direct sunlight, excessive heat, moisture and corrosive environments.", green_a_li3: "Avoid dropping, crushing, puncturing, dismantling, modifying or exposing the battery to excessive mechanical shock.", green_a_li4: "Do not expose the battery to fire or temperatures exceeding the specified operating or storage limits.", green_a_li5: "Proper use, charging and storage will help maximise battery life and reduce waste.",
+      green_b: "b) Separate Collection of Waste Batteries", green_b_desc: "Do not dispose of lithium-ion batteries with household waste.",
+      green_b_li1: "At the end of the battery's service life, dispose of it through designated battery collection points or authorised recycling facilities in accordance with local regulations.", green_b_li2: "Where available, use retailer, municipal or producer take-back schemes for waste batteries.",
+      green_c: "c) Collection, Take-Back, Re-use, Repurposing and Treatment", green_c_desc: "Waste lithium-ion batteries should be collected separately to enable preparation for re-use, repurposing where appropriate, recycling and material recovery.",
+      green_c_li1: "Separate collection helps conserve valuable raw materials and reduces environmental impacts.", green_c_li2: "Collection and treatment services are available through authorised collection points and recycling facilities.",
+      green_d: "d) Safety Instructions for Handling Waste Batteries", green_d_desc: "Handle waste batteries carefully to prevent short circuits, fire or leakage.",
+      green_d_li1: "Do not crush, puncture, dismantle, incinerate or expose waste batteries to excessive heat.", green_d_li2: "If the battery is damaged, swollen, leaking or overheating, discontinue use immediately and dispose of it through an authorised collection facility.", green_d_li3: "Where practical, cover exposed battery terminals with insulating tape before disposal.", green_d_li4: "Store waste batteries in a cool, dry place away from metal objects and combustible materials until they are recycled.",
+      green_e: "e) Meaning of Labels and Symbols", green_e_li1: "<strong>Crossed-out wheeled bin symbol:</strong> Indicates that the battery must not be disposed of with household waste and must be collected separately for recycling.", green_e_li2: "<strong>CE marking:</strong> Indicates that the product complies with the applicable European Union legislation and conformity assessment requirements.",
+      green_f: "f) Environmental and Health Impact of Hazardous Substances", green_f_desc: "Lithium-ion batteries contain substances that may present risks to human health and the environment if improperly handled or disposed of.",
+      green_f_li1: "Never dispose of batteries in fire, household waste or the natural environment.", green_f_li2: "Proper collection and recycling help prevent environmental pollution, reduce safety risks and enable the recovery of valuable materials for future use.",
+      yellow_title: "Safety Warning", yellow_li1: "Keep away from high temperatures.", yellow_li2: "Do not use if submerged in water.", yellow_li3: "Do not open, crush, pierce, or burn.", yellow_li4: "Stop use if swollen or damaged.",
+      doc_title: "Declaration of Conformity",
+      doc_desc: "This product complies with the requirements of the applicable European Union legislation. The Declaration of Conformity (DoC) can be viewed below; the PDF is available on the declaration page.",
+      doc_btn: "View",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Compliant with Regulation (EU) 2023/1542 (EU Battery Regulation)"
+    },
+    zh: {
+      header_title: "大正18650", header_subtitle: "锂离子电池",
+      manu_title: "制造商", 
+      manu_name: "深圳市大正能源有限公司", 
+      manu_address: "中国广东省深圳市龙岗区龙岗街道南联社区向银路35-1号安旭商务园综合楼509室", 
+      manu_contact_name: "岑英舜",
+      lbl_phone: "电话:", lbl_mobile: "手机:", lbl_contact: "联系人:", lbl_email: "邮箱:", lbl_website: "网站:",
+      batt_id_title: "电池 ID", lbl_product: "产品", val_product: "锂离子电池", lbl_batt_cat: "电池类别", val_batt_cat: "便携式电池", lbl_model: "型号", lbl_batch: "批次",
+      manu_fac_title: "制造信息", lbl_place: "地点", val_place: "中国广东深圳", lbl_date: "日期", val_date: "2026年12月",
+      spec_title: "规格参数", lbl_weight: "重量", lbl_size: "尺寸 (mm) 长*宽", lbl_voltage: "电压", lbl_capacity: "容量", lbl_chem: "化学成分", val_chem: "Li-ion LCO",
+      hazard_title: "有害物质", val_nd: "未检出", tbl_lead: "铅", tbl_cad: "镉", tbl_mer: "汞",
+      haz_contains_title: "包含以下有害物质",
+      sub_lco: "钴酸锂", sub_lipf6: "六氟磷酸锂",
+      ext_title: "灭火剂", ext_water: "水", ext_sand: "干砂",
+      chem_title: "化学成分 (关键原材料 >0.1%)", chem_name: "化学品名称", chem_mass: "质量占比", chem_li: "锂", chem_fe: "铁", chem_gra: "石墨", chem_al: "铝", chem_cu: "铜", chem_ni: "镍（电池级）", chem_co: "钴",
+      green_title: "废弃锂离子电池的预防与管理信息",
+      green_a: "a) 废物预防", green_a_desc: "为了帮助防止电池浪费并延长电池使用寿命：",
+      green_a_li1: "仅按照本手册所述充电和使用电池。", green_a_li2: "将产品存放在阴凉、干燥的地方，远离阳光直射、过热、潮湿和腐蚀性环境。", green_a_li3: "避免跌落、挤压、刺穿、拆卸、改装或将电池暴露在过度的机械冲击下。", green_a_li4: "不要将电池暴露在火中或超过指定操作或存储限制的温度下。", green_a_li5: "正确的使用、充电和存放有助于最大化电池寿命并减少浪费。",
+      green_b: "b) 废弃电池分类收集", green_b_desc: "请勿将锂离子电池与生活垃圾一起丢弃。",
+      green_b_li1: "在电池使用寿命结束时，请根据当地法规，通过指定的电池收集点或授权的回收设施进行处置。", green_b_li2: "在可行的情况下，使用零售商、市政或生产商的废弃电池回收计划。",
+      green_c: "c) 收集、回收、再利用、翻新和处理", green_c_desc: "废弃锂离子电池应分类收集，以便进行再利用准备、适当的翻新、回收和材料回收。",
+      green_c_li1: "分类收集有助于节约有价值的原材料并减少环境影响。", green_c_li2: "可通过授权的收集点和回收设施获取收集和处理服务。",
+      green_d: "d) 处理废弃电池的安全说明", green_d_desc: "小心处理废弃电池，以防止短路、火灾或泄漏。",
+      green_d_li1: "请勿挤压、刺穿、拆卸、焚烧废弃电池或将其暴露在过热环境中。", green_d_li2: "如果电池损坏、膨胀、泄漏或过热，请立即停止使用，并通过授权的收集设施进行处置。", green_d_li3: "在可行的情况下，在处置前用绝缘胶带覆盖裸露的电池端子。", green_d_li4: "将废弃电池存放在阴凉、干燥的地方，远离金属物体和可燃材料，直到它们被回收。",
+      green_e: "e) 标签和符号的含义", green_e_li1: "<strong>打叉的带轮垃圾桶符号：</strong> 表示该电池不得与生活垃圾一起丢弃，必须分类收集以进行回收。", green_e_li2: "<strong>CE 标志：</strong> 表示产品符合适用的欧盟法规和合格评定要求。",
+      green_f: "f) 有害物质对环境和健康的影响", green_f_desc: "如果处理或处置不当，锂离子电池包含的物质可能会对人类健康和环境造成风险。",
+      green_f_li1: "切勿将电池丢入火中、生活垃圾或自然环境中。", green_f_li2: "正确的收集和回收有助于防止环境污染，降低安全风险，并为未来使用回收有价值的材料。",
+      yellow_title: "安全警告", yellow_li1: "远离高温。", yellow_li2: "如果浸入水中，请勿使用。", yellow_li3: "请勿打开、挤压、刺穿或燃烧。", yellow_li4: "如果电池膨胀或损坏，请停止使用。",
+      doc_title: "符合性声明",
+      doc_desc: "本产品符合适用的欧盟法规要求。符合性声明 (DoC) 可以在下方查看；PDF 可在声明页面获取。",
+      doc_btn: "查看",
+      footer_text: "深圳市大正能源有限公司<br>符合法规 (EU) 2023/1542 (欧盟电池法规)"
+    },
+    de: {
+      header_title: "DZ 18650", header_subtitle: "Lithium-Ionen-Akku",
+      manu_title: "Hersteller", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "Raum 509, An Xu Business Park Complex, Xiang Yin Road 35-1, Gemeinde Nan Lian, Longgang Street, Bezirk Longgang, Stadt Shenzhen, Provinz Guangdong, China.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefon:", lbl_mobile: "Mobil:", lbl_contact: "Kontakt:", lbl_email: "E-Mail:", lbl_website: "Webseite:",
+      batt_id_title: "Akku-ID", lbl_product: "Produkt", val_product: "Lithium-Ionen-Akku", lbl_batt_cat: "Akku-Kategorie", val_batt_cat: "Tragbarer Akku", lbl_model: "Modell", lbl_batch: "Charge",
+      manu_fac_title: "Herstellung", lbl_place: "Ort", val_place: "Shenzhen, Guangdong, China", lbl_date: "Datum", val_date: "December 2026",
+      spec_title: "Spezifikationen", lbl_weight: "Gewicht", lbl_size: "Größe (mm) L*B", lbl_voltage: "Spannung", lbl_capacity: "Kapazität", lbl_chem: "Chemie", val_chem: "Li-ion LCO",
+      hazard_title: "Gefahrstoffe", val_nd: "Nicht nachgewiesen", tbl_lead: "Blei", tbl_cad: "Cadmium", tbl_mer: "Quecksilber",
+      haz_contains_title: "Enthält die folgenden Gefahrstoffe",
+      sub_lco: "Lithiumcobaltoxid", sub_lipf6: "Lithiumhexafluorophosphat",
+      ext_title: "Löschmittel", ext_water: "Wasser", ext_sand: "Trockener Sand",
+      chem_title: "Chemische Zusammensetzung (Kritische Rohstoffe >0,1%)", chem_name: "Chemischer Name", chem_mass: "Massen-%", chem_li: "Lithium", chem_fe: "Fe", chem_gra: "Graphit", chem_al: "Aluminium", chem_cu: "Kupfer", chem_ni: "Nickel", chem_co: "Kobalt",
+      green_title: "Informationen zur Vermeidung und Bewirtschaftung von Alt-Lithium-Ionen-Akkus",
+      green_a: "a) Abfallvermeidung", green_a_desc: "Um Akkuabfälle zu vermeiden und die Lebensdauer zu verlängern:",
+      green_a_li1: "Laden und verwenden Sie den Akku nur wie in dieser Anleitung beschrieben.", green_a_li2: "Lagern Sie das Produkt an einem kühlen, trockenen Ort, geschützt vor direkter Sonneneinstrahlung, übermäßiger Hitze, Feuchtigkeit und korrosiven Umgebungen.", green_a_li3: "Vermeiden Sie Herunterfallen, Quetschen, Durchstechen, Zerlegen, Modifizieren oder starke mechanische Stöße.", green_a_li4: "Setzen Sie den Akku keinem Feuer oder Temperaturen aus, die die angegebenen Grenzen überschreiten.", green_a_li5: "Richtige Verwendung, Ladung und Lagerung maximieren die Lebensdauer und reduzieren Abfall.",
+      green_b: "b) Getrennte Sammlung von Altbatterien", green_b_desc: "Entsorgen Sie Lithium-Ionen-Akkus nicht im Hausmüll.",
+      green_b_li1: "Entsorgen Sie den Akku am Ende seiner Lebensdauer gemäß den örtlichen Vorschriften über dafür vorgesehene Sammelstellen oder autorisierte Recyclinganlagen.", green_b_li2: "Nutzen Sie, wo verfügbar, Rücknahmesysteme von Händlern, Kommunen oder Herstellern.",
+      green_c: "c) Sammlung, Rücknahme, Wiederverwendung, Repurposing und Behandlung", green_c_desc: "Alt-Lithium-Ionen-Akkus sollten getrennt gesammelt werden, um Wiederverwendung, Recycling und Materialrückgewinnung zu ermöglichen.",
+      green_c_li1: "Die getrennte Sammlung schont wertvolle Rohstoffe und reduziert Umweltauswirkungen.", green_c_li2: "Sammlungs- und Behandlungsdienste sind über autorisierte Sammelstellen und Recyclinganlagen verfügbar.",
+      green_d: "d) Sicherheitshinweise zum Umgang mit Altbatterien", green_d_desc: "Behandeln Sie Altbatterien vorsichtig, um Kurzschlüsse, Feuer oder Auslaufen zu vermeiden.",
+      green_d_li1: "Altbatterien nicht quetschen, durchstechen, zerlegen, verbrennen oder übermäßiger Hitze aussetzen.", green_d_li2: "Wenn der Akku beschädigt, aufgebläht, undicht oder überhitzt ist, brechen Sie die Verwendung sofort ab und entsorgen Sie ihn über eine autorisierte Sammelstelle.", green_d_li3: "Kleben Sie freiliegende Batteriekontakte nach Möglichkeit vor der Entsorgung mit Isolierband ab.", green_d_li4: "Lagern Sie Altbatterien bis zum Recycling kühl und trocken, fern von Metallgegenständen und brennbaren Materialien.",
+      green_e: "e) Bedeutung von Etiketten und Symbolen", green_e_li1: "<strong>Durchgestrichene Mülltonne:</strong> Der Akku darf nicht im Hausmüll entsorgt werden und muss getrennt gesammelt werden.", green_e_li2: "<strong>CE-Kennzeichnung:</strong> Das Produkt entspricht den EU-Rechtsvorschriften und Konformitätsanforderungen.",
+      green_f: "f) Umwelt- und Gesundheitsauswirkungen von Gefahrstoffen", green_f_desc: "Lithium-Ionen-Akkus können bei unsachgemäßer Handhabung Risiken für Mensch und Umwelt darstellen.",
+      green_f_li1: "Entsorgen Sie Batterien niemals in Feuer, Hausmüll oder der Natur.", green_f_li2: "Ordnungsgemäße Sammlung und Recycling verhindern Umweltverschmutzung und ermöglichen die Rückgewinnung wertvoller Materialien.",
+      yellow_title: "Sicherheitswarnung", yellow_li1: "Von hohen Temperaturen fernhalten.", yellow_li2: "Nicht verwenden, wenn in Wasser eingetaucht.", yellow_li3: "Nicht öffnen, quetschen, durchstechen oder verbrennen.", yellow_li4: "Verwendung bei Aufblähung oder Beschädigung einstellen.",
+      doc_title: "Konformitätserklärung",
+      doc_desc: "Dieses Produkt entspricht den Anforderungen der geltenden EU-Rechtsvorschriften. Die Konformitätserklärung (DoC) kann unten eingesehen werden; die PDF-Datei ist auf der Erklärungsseite verfügbar.",
+      doc_btn: "Ansehen",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Entspricht der Verordnung (EU) 2023/1542 (EU-Batterieverordnung)"
+    },
+    fr: {
+      header_title: "DZ 18650", header_subtitle: "Batterie Lithium-ion",
+      manu_title: "Fabricant", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, communauté de Nan Lian, Longgang Street, district de Longgang, ville de Shenzhen, province du Guangdong, Chine.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Téléphone :", lbl_mobile: "Mobile :", lbl_contact: "Contact :", lbl_email: "E-mail :", lbl_website: "Site Web :",
+      batt_id_title: "ID de la batterie", lbl_product: "Produit", val_product: "Batterie Lithium-ion", lbl_batt_cat: "Catégorie de batterie", val_batt_cat: "Batterie portable", lbl_model: "Modèle", lbl_batch: "Lot",
+      manu_fac_title: "Fabrication", lbl_place: "Lieu", val_place: "Shenzhen, Guangdong, Chine", lbl_date: "Date", val_date: "Décembre 2026",
+      spec_title: "Spécifications", lbl_weight: "Poids", lbl_size: "Taille (mm) L*L", lbl_voltage: "Tension", lbl_capacity: "Capacité", lbl_chem: "Chimie", val_chem: "Li-ion LCO",
+      hazard_title: "Substances dangereuses", val_nd: "Non détecté", tbl_lead: "Plomb", tbl_cad: "Cadmium", tbl_mer: "Mercure",
+      haz_contains_title: "Contient les substances dangereuses suivantes",
+      sub_lco: "Oxyde de lithium-cobalt", sub_lipf6: "Hexafluorophosphate de lithium",
+      ext_title: "Agents extincteurs", ext_water: "Eau", ext_sand: "Sable sec",
+      chem_title: "Composition chimique (Matières premières critiques >0,1%)", chem_name: "Nom chimique", chem_mass: "Masse %", chem_li: "Lithium", chem_fe: "Fe", chem_gra: "Graphite", chem_al: "Aluminium", chem_cu: "Cuivre", chem_ni: "Nickel", chem_co: "Cobalt",
+      green_title: "Informations sur la prévention et la gestion des batteries lithium-ion usagées",
+      green_a: "a) Prévention des déchets", green_a_desc: "Pour éviter le gaspillage et prolonger la durée de vie :",
+      green_a_li1: "Chargez et utilisez la batterie uniquement comme décrit dans ce manuel.", green_a_li2: "Conservez le produit dans un endroit frais et sec, à l'abri de la lumière directe du soleil, de la chaleur excessive, de l'humidité et des environnements corrosifs.", green_a_li3: "Évitez de faire tomber, d'écraser, de percer, de démonter, de modifier ou de soumettre la batterie à des chocs mécaniques excessifs.", green_a_li4: "N'exposez pas la batterie au feu ou à des températures dépassant les limites spécifiées.", green_a_li5: "Une utilisation, une charge et un stockage appropriés maximisent la durée de vie et réduisent les déchets.",
+      green_b: "b) Collecte séparée des batteries usagées", green_b_desc: "Ne jetez pas les batteries lithium-ion avec les ordures ménagères.",
+      green_b_li1: "En fin de vie, éliminez la batterie via des points de collecte désignés ou des installations de recyclage autorisées, conformément aux réglementations locales.", green_b_li2: "Si possible, utilisez les systèmes de reprise des détaillants, des municipalités ou des producteurs.",
+      green_c: "c) Collecte, reprise, réutilisation, réaffectation et traitement", green_c_desc: "Les batteries usagées doivent être collectées séparément pour permettre la réutilisation, le recyclage et la récupération des matériaux.",
+      green_c_li1: "La collecte séparée permet de conserver des matières premières précieuses et de réduire les impacts environnementaux.", green_c_li2: "Les services de collecte et de traitement sont disponibles via des points de collecte et des installations autorisées.",
+      green_d: "d) Consignes de sécurité pour la manipulation", green_d_desc: "Manipulez les batteries usagées avec précaution pour éviter les courts-circuits, les incendies ou les fuites.",
+      green_d_li1: "N'écrasez pas, ne percez pas, ne démontez pas, n'incinérez pas et n'exposez pas les batteries usagées à une chaleur excessive.", green_d_li2: "Si la batterie est endommagée, gonflée, fuit ou surchauffe, cessez immédiatement l'utilisation et éliminez-la via une installation autorisée.", green_d_li3: "Dans la mesure du possible, couvrez les bornes exposées avec du ruban isolant avant de les jeter.", green_d_li4: "Stockez les batteries usagées dans un endroit frais et sec, à l'écart des objets métalliques et des matériaux combustibles.",
+      green_e: "e) Signification des étiquettes et symboles", green_e_li1: "<strong>Poubelle barrée :</strong> La batterie ne doit pas être jetée avec les ordures ménagères et doit être collectée séparément.", green_e_li2: "<strong>Marquage CE :</strong> Le produit est conforme à la législation de l'Union européenne et aux exigences d'évaluation de la conformité.",
+      green_f: "f) Impact environnemental et sanitaire des substances dangereuses", green_f_desc: "Les batteries lithium-ion contiennent des substances qui peuvent présenter des risques si elles sont mal manipulées.",
+      green_f_li1: "Ne jetez jamais les batteries au feu, dans les ordures ménagères ou dans la nature.", green_f_li2: "Une collecte et un recyclage appropriés aident à prévenir la pollution et permettent de récupérer des matériaux précieux.",
+      yellow_title: "Avertissement de sécurité", yellow_li1: "Tenir à l'écart des températures élevées.", yellow_li2: "Ne pas utiliser si immergé dans l'eau.", yellow_li3: "Ne pas ouvrir, écraser, percer ou brûler.", yellow_li4: "Cesser l'utilisation si la batterie est gonflée ou endommagée.",
+      doc_title: "Déclaration de conformité",
+      doc_desc: "Ce produit est conforme aux exigences de la législation applicable de l'Union européenne. La Déclaration de conformité (DoC) peut être consultée ci-dessous ; le PDF est disponible sur la page de déclaration.",
+      doc_btn: "Voir",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Conforme au règlement (UE) 2023/1542 (Règlement sur les batteries de l'UE)"
+    },
+    es: {
+      header_title: "DZ 18650", header_subtitle: "Batería de iones de litio",
+      manu_title: "Fabricante", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, comunidad de Nan Lian, Longgang Street, distrito de Longgang, ciudad de Shenzhen, provincia de Guangdong, China.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Teléfono:", lbl_mobile: "Móvil:", lbl_contact: "Contacto:", lbl_email: "Correo:", lbl_website: "Sitio web:",
+      batt_id_title: "ID de la batería", lbl_product: "Producto", val_product: "Batería de iones de litio", lbl_batt_cat: "Categoría de batería", val_batt_cat: "Batería portátil", lbl_model: "Modelo", lbl_batch: "Lote",
+      manu_fac_title: "Fabricación", lbl_place: "Lugar", val_place: "Shenzhen, Guangdong, China", lbl_date: "Fecha", val_date: "Diciembre 2026",
+      spec_title: "Especificaciones", lbl_weight: "Peso", lbl_size: "Tamaño (mm) L*An", lbl_voltage: "Voltaje", lbl_capacity: "Capacidad", lbl_chem: "Química", val_chem: "Li-ion LCO",
+      hazard_title: "Sustancias peligrosas", val_nd: "No detectado", tbl_lead: "Plomo", tbl_cad: "Cadmio", tbl_mer: "Mercurio",
+      haz_contains_title: "Contiene las siguientes sustancias peligrosas",
+      sub_lco: "Óxido de litio y cobalto", sub_lipf6: "Hexafluorofosfato de litio",
+      ext_title: "Agentes extintores", ext_water: "Agua", ext_sand: "Arena seca",
+      chem_title: "Composición química (Materias primas críticas >0,1%)", chem_name: "Nombre químico", chem_mass: "Masa %", chem_li: "Litio", chem_fe: "Fe", chem_gra: "Grafito", chem_al: "Aluminio", chem_cu: "Cobre", chem_ni: "Níquel", chem_co: "Cobalto",
+      green_title: "Información sobre la prevención y gestión de baterías de iones de litio usadas",
+      green_a: "a) Prevención de residuos", green_a_desc: "Para ayudar a prevenir el desperdicio y prolongar la vida útil:",
+      green_a_li1: "Cargue y use la batería solo como se describe en este manual.", green_a_li2: "Almacene el producto en un lugar fresco y seco, lejos de la luz solar directa, calor excesivo, humedad y ambientes corrosivos.", green_a_li3: "Evite caídas, aplastamientos, perforaciones, desmontajes, modificaciones o exposición a impactos mecánicos excesivos.", green_a_li4: "No exponga la batería al fuego ni a temperaturas que superen los límites especificados.", green_a_li5: "El uso, la carga y el almacenamiento adecuados maximizan la vida útil y reducen los residuos.",
+      green_b: "b) Recogida separada de baterías usadas", green_b_desc: "No deseche las baterías de iones de litio con la basura doméstica.",
+      green_b_li1: "Al final de su vida útil, deseche la batería en puntos de recogida designados o instalaciones de reciclaje autorizadas, de acuerdo con las regulaciones locales.", green_b_li2: "Cuando estén disponibles, utilice los sistemas de devolución de minoristas, municipios o productores.",
+      green_c: "c) Recogida, devolución, reutilización, reacondicionamiento y tratamiento", green_c_desc: "Las baterías usadas deben recogerse por separado para permitir la reutilización, el reciclaje y la recuperación de materiales.",
+      green_c_li1: "La recogida separada ayuda a conservar materias primas valiosas y reduce los impactos ambientales.", green_c_li2: "Los servicios de recogida y tratamiento están disponibles a través de puntos de recogida e instalaciones autorizadas.",
+      green_d: "d) Instrucciones de seguridad para el manejo", green_d_desc: "Maneje las baterías usadas con cuidado para evitar cortocircuitos, incendios o fugas.",
+      green_d_li1: "No aplaste, perfore, desmonte, incinere ni exponga las baterías usadas a un calor excesivo.", green_d_li2: "Si la batería está dañada, hinchada, con fugas o sobrecalentada, suspenda su uso de inmediato y deséchela en una instalación autorizada.", green_d_li3: "Cuando sea posible, cubra los terminales expuestos con cinta aislante antes de desecharla.", green_d_li4: "Almacene las baterías usadas en un lugar fresco y seco, lejos de objetos metálicos y materiales combustibles.",
+      green_e: "e) Significado de las etiquetas y símbolos", green_e_li1: "<strong>Contenedor tachado:</strong> Indica que la batería no debe desecharse con la basura doméstica y debe recogerse por separado.", green_e_li2: "<strong>Marcado CE:</strong> Indica que el producto cumple con la legislación de la UE y los requisitos de evaluación de la conformidad.",
+      green_f: "f) Impacto ambiental y en la salud de las sustancias peligrosas", green_f_desc: "Las baterías de iones de litio contienen sustancias que pueden presentar riesgos si se manejan incorrectamente.",
+      green_f_li1: "Nunca deseche baterías en el fuego, la basura doméstica o el medio ambiente.", green_f_li2: "La recogida y el reciclaje adecuados ayudan a prevenir la contaminación y permiten recuperar materiales valiosos.",
+      yellow_title: "Advertencia de seguridad", yellow_li1: "Mantener alejado de altas temperaturas.", yellow_li2: "No usar si está sumergido en agua.", yellow_li3: "No abrir, aplastar, perforar ni quemar.", yellow_li4: "Dejar de usar si está hinchado o dañado.",
+      doc_title: "Declaración de conformidad",
+      doc_desc: "Este producto cumple con los requisitos de la legislación aplicable de la Unión Europea. La Declaración de Conformidad (DoC) se puede ver a continuación; el PDF está disponible en la página de declaración.",
+      doc_btn: "Ver",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Cumple con el Reglamento (UE) 2023/1542 (Reglamento de Baterías de la UE)"
+    },
+    it: {
+      header_title: "DZ 18650", header_subtitle: "Batteria agli ioni di litio",
+      manu_title: "Produttore", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, comunità di Nan Lian, Longgang Street, distretto di Longgang, città di Shenzhen, provincia di Guangdong, Cina.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefono:", lbl_mobile: "Cellulare:", lbl_contact: "Contatto:", lbl_email: "Email:", lbl_website: "Sito web:",
+      batt_id_title: "ID batteria", lbl_product: "Prodotto", val_product: "Batteria agli ioni di litio", lbl_batt_cat: "Categoria batteria", val_batt_cat: "Batteria portatile", lbl_model: "Modello", lbl_batch: "Lotto",
+      manu_fac_title: "Produzione", lbl_place: "Luogo", val_place: "Shenzhen, Guangdong, Cina", lbl_date: "Data", val_date: "Dicembre 2026",
+      spec_title: "Specifiche", lbl_weight: "Peso", lbl_size: "Dimensioni (mm) L*L", lbl_voltage: "Tensione", lbl_capacity: "Capacità", lbl_chem: "Chimica", val_chem: "Li-ion LCO",
+      hazard_title: "Sostanze pericolose", val_nd: "Non rilevato", tbl_lead: "Piombo", tbl_cad: "Cadmio", tbl_mer: "Mercurio",
+      haz_contains_title: "Contiene le seguenti sostanze pericolose",
+      sub_lco: "Ossido di litio e cobalto", sub_lipf6: "Esafluorofosfato di litio",
+      ext_title: "Agenti estinguenti", ext_water: "Acqua", ext_sand: "Sabbia asciutta",
+      chem_title: "Composizione chimica (Materie prime critiche >0,1%)", chem_name: "Nome chimico", chem_mass: "Massa %", chem_li: "Litio", chem_fe: "Fe", chem_gra: "Grafite", chem_al: "Alluminio", chem_cu: "Rame", chem_ni: "Nichel", chem_co: "Cobalto",
+      green_title: "Informazioni sulla prevenzione e gestione delle batterie agli ioni di litio usate",
+      green_a: "a) Prevenzione dei rifiuti", green_a_desc: "Per prevenire gli sprechi e prolungare la durata:",
+      green_a_li1: "Caricare e utilizzare la batteria solo come descritto in questo manuale.", green_a_li2: "Conservare il prodotto in un luogo fresco e asciutto, lontano dalla luce solare diretta, calore eccessivo, umidità e ambienti corrosivi.", green_a_li3: "Evitare cadute, schiacciamenti, perforazioni, smontaggi, modifiche o urti meccanici eccessivi.", green_a_li4: "Non esporre la batteria al fuoco o a temperature superiori ai limiti specificati.", green_a_li5: "Un uso, una ricarica e uno stoccaggio adeguati massimizzano la durata e riducono i rifiuti.",
+      green_b: "b) Raccolta differenziata delle batterie usate", green_b_desc: "Non smaltire le batterie agli ioni di litio con i rifiuti domestici.",
+      green_b_li1: "Alla fine della vita utile, smaltire la batteria tramite punti di raccolta designati o impianti di riciclaggio autorizzati, in conformità con le normative locali.", green_b_li2: "Ove disponibili, utilizzare i sistemi di ritiro dei rivenditori, dei comuni o dei produttori.",
+      green_c: "c) Raccolta, ritiro, riutilizzo, riqualificazione e trattamento", green_c_desc: "Le batterie usate devono essere raccolte separatamente per consentire il riutilizzo, il riciclaggio e il recupero dei materiali.",
+      green_c_li1: "La raccolta differenziata aiuta a conservare preziose materie prime e ridurre gli impatti ambientali.", green_c_li2: "I servizi di raccolta e trattamento sono disponibili tramite punti di raccolta e impianti autorizzati.",
+      green_d: "d) Istruzioni di sicurezza per la manipolazione", green_d_desc: "Maneggiare le batterie usate con cura per evitare cortocircuiti, incendi o perdite.",
+      green_d_li1: "Non schiacciare, perforare, smontare, incenerire o esporre le batterie usate a calore eccessivo.", green_d_li2: "Se la batteria è danneggiata, gonfia, perde o si surriscalda, interrompere immediatamente l'uso e smaltirla tramite un impianto autorizzato.", green_d_li3: "Ove possibile, coprire i terminali esposti con nastro isolante prima dello smaltimento.", green_d_li4: "Conservare le batterie usate in un luogo fresco e asciutto, lontano da oggetti metallici e materiali combustibili.",
+      green_e: "e) Significato delle etichette e dei simboli", green_e_li1: "<strong>Simbolo del bidone barrato:</strong> Indica che la batteria non deve essere smaltita con i rifiuti domestici e deve essere raccolta separatamente.", green_e_li2: "<strong>Marchio CE:</strong> Indica che il prodotto è conforme alla legislazione dell'UE e ai requisiti di valutazione della conformità.",
+      green_f: "f) Impatto ambientale e sanitario delle sostanze pericolose", green_f_desc: "Le batterie agli ioni di litio contengono sostanze che possono presentare rischi se gestite in modo improprio.",
+      green_f_li1: "Non smaltire mai le batterie nel fuoco, nei rifiuti domestici o nell'ambiente naturale.", green_f_li2: "Una corretta raccolta e riciclaggio aiutano a prevenire l'inquinamento e consentono il recupero di materiali preziosi.",
+      yellow_title: "Avvertenza di sicurezza", yellow_li1: "Tenere lontano da alte temperature.", yellow_li2: "Non utilizzare se immerso in acqua.", yellow_li3: "Non aprire, schiacciare, perforare o bruciare.", yellow_li4: "Interrompere l'uso se gonfio o danneggiato.",
+      doc_title: "Dichiarazione di conformità",
+      doc_desc: "Questo prodotto è conforme ai requisiti della legislazione applicabile dell'Unione europea. La Dichiarazione di conformità (DoC) può essere visualizzata di seguito; il PDF è disponibile nella pagina della dichiarazione.",
+      doc_btn: "Visualizza",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Conforme al Regolamento (UE) 2023/1542 (Regolamento sulle batterie dell'UE)"
+    },
+    nl: {
+      header_title: "DZ 18650", header_subtitle: "Lithium-ionbatterij",
+      manu_title: "Fabrikant", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, gemeenschap Nan Lian, Longgang Street, district Longgang, stad Shenzhen, provincie Guangdong, China.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefoon:", lbl_mobile: "Mobiel:", lbl_contact: "Contactpersoon:", lbl_email: "E-mail:", lbl_website: "Website:",
+      batt_id_title: "Batterij-ID", lbl_product: "Product", val_product: "Lithium-ionbatterij", lbl_batt_cat: "Batterijcategorie", val_batt_cat: "Draagbare batterij", lbl_model: "Model", lbl_batch: "Batch",
+      manu_fac_title: "Productie", lbl_place: "Locatie", val_place: "Shenzhen, Guangdong, China", lbl_date: "Datum", val_date: "December 2026",
+      spec_title: "Specificaties", lbl_weight: "Gewicht", lbl_size: "Afmeting (mm) L*B", lbl_voltage: "Spanning", lbl_capacity: "Capaciteit", lbl_chem: "Chemie", val_chem: "Li-ion LCO",
+      hazard_title: "Gevaarlijke stoffen", val_nd: "Niet gedetecteerd", tbl_lead: "Lood", tbl_cad: "Cadmium", tbl_mer: "Kwik",
+      haz_contains_title: "Bevat de volgende gevaarlijke stoffen",
+      sub_lco: "Lithiumkobaltoxide", sub_lipf6: "Lithiumhexafluorofosfaat",
+      ext_title: "Blusmiddelen", ext_water: "Water", ext_sand: "Droog zand",
+      chem_title: "Chemische samenstelling (Kritieke grondstoffen >0,1%)", chem_name: "Chemische naam", chem_mass: "Massa %", chem_li: "Lithium", chem_fe: "Fe", chem_gra: "Grafiet", chem_al: "Aluminium", chem_cu: "Koper", chem_ni: "Nikkel", chem_co: "Kobalt",
+      green_title: "Informatie over preventie en beheer van afgedankte lithium-ionbatterijen",
+      green_a: "a) Afvalpreventie", green_a_desc: "Om batterijafval te voorkomen en de levensduur te verlengen:",
+      green_a_li1: "Laad en gebruik de batterij alleen zoals beschreven in deze handleiding.", green_a_li2: "Bewaar het product op een koele, droge plaats, uit de buurt van direct zonlicht, overmatige hitte, vocht en corrosieve omgevingen.", green_a_li3: "Voorkom vallen, pletten, doorboren, demonteren, wijzigen of blootstelling aan overmatige mechanische schokken.", green_a_li4: "Stel de batterij niet bloot aan vuur of temperaturen boven de gespecificeerde limieten.", green_a_li5: "Correct gebruik, opladen en opslag maximaliseren de levensduur en verminderen afval.",
+      green_b: "b) Gescheiden inzameling van afgedankte batterijen", green_b_desc: "Gooi lithium-ionbatterijen niet bij het huishoudelijk afval.",
+      green_b_li1: "Gooi de batterij aan het einde van de levensduur weg via daarvoor bestemde inzamelpunten of erkende recyclingfaciliteiten, in overeenstemming met lokale regelgeving.", green_b_li2: "Gebruik indien beschikbaar inzamelingssystemen van detailhandelaren, gemeenten of producenten.",
+      green_c: "c) Inzameling, terugname, hergebruik, herbestemming en verwerking", green_c_desc: "Afgedankte batterijen moeten gescheiden worden ingezameld om hergebruik, recycling en materiaalterugwinning mogelijk te maken.",
+      green_c_li1: "Gescheiden inzameling helpt waardevolle grondstoffen te behouden en vermindert de impact op het milieu.", green_c_li2: "Inzamel- en verwerkingsdiensten zijn beschikbaar via erkende inzamelpunten en recyclingfaciliteiten.",
+      green_d: "d) Veiligheidsinstructies voor het hanteren van afgedankte batterijen", green_d_desc: "Hanteer afgedankte batterijen voorzichtig om kortsluiting, brand of lekkage te voorkomen.",
+      green_d_li1: "Plet, doorboor, demonteer of verbrand afgedankte batterijen niet en stel ze niet bloot aan overmatige hitte.", green_d_li2: "Als de batterij beschadigd, opgezwollen, lek of oververhit is, stop dan onmiddellijk met het gebruik en gooi deze weg via een erkende inzamel faciliteit.", green_d_li3: "Dek indien mogelijk blootliggende batterijcontacten af met isolatietape voordat u ze weggooit.", green_d_li4: "Bewaar afgedankte batterijen op een koele, droge plaats, uit de buurt van metalen voorwerpen en brandbare materialen.",
+      green_e: "e) Betekenis van etiketten en symbolen", green_e_li1: "<strong>Doorgestreepte vuilnisbak:</strong> Geeft aan dat de batterij niet bij het huisvuil mag en gescheiden moet worden ingezameld.", green_e_li2: "<strong>CE-markering:</strong> Geeft aan dat het product voldoet aan de EU-wetgeving en conformiteitsbeoordelingseisen.",
+      green_f: "f) Milieu- en gezondheidseffecten van gevaarlijke stoffen", green_f_desc: "Lithium-ionbatterijen bevatten stoffen die risico's kunnen vormen als ze onjuist worden behandeld.",
+      green_f_li1: "Gooi batterijen nooit in vuur, bij het huisvuil of in de natuur.", green_f_li2: "Goede inzameling en recycling helpen milieuvervuiling te voorkomen en waardevolle materialen terug te winnen.",
+      yellow_title: "Veiligheidswaarschuwing", yellow_li1: "Uit de buurt van hoge temperaturen houden.", yellow_li2: "Niet gebruiken als het onder water is gedompeld.", yellow_li3: "Niet openen, pletten, doorboren of verbranden.", yellow_li4: "Stop met gebruiken als het opgezwollen of beschadigd is.",
+      doc_title: "Verklaring van overeenstemming",
+      doc_desc: "Dit product voldoet aan de vereisten van de toepasselijke wetgeving van de Europese Unie. De Verklaring van Overeenstemming (DoC) kan hieronder worden bekeken; de PDF is beschikbaar op de verklaringspagina.",
+      doc_btn: "Bekijken",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Voldoet aan Verordening (EU) 2023/1542 (EU-batterijverordening)"
+    },
+    pt: {
+      header_title: "DZ 18650", header_subtitle: "Bateria de íons de lítio",
+      manu_title: "Fabricante", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, comunidade Nan Lian, Longgang Street, distrito de Longgang, cidade de Shenzhen, província de Guangdong, China.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefone:", lbl_mobile: "Celular:", lbl_contact: "Contato:", lbl_email: "E-mail:", lbl_website: "Site:",
+      batt_id_title: "ID da Bateria", lbl_product: "Produto", val_product: "Bateria de íons de lítio", lbl_batt_cat: "Categoria da bateria", val_batt_cat: "Bateria portátil", lbl_model: "Modelo", lbl_batch: "Lote",
+      manu_fac_title: "Fabricação", lbl_place: "Local", val_place: "Shenzhen, Guangdong, China", lbl_date: "Data", val_date: "Dezembro de 2026",
+      spec_title: "Especificações", lbl_weight: "Peso", lbl_size: "Tamanho (mm) C*L", lbl_voltage: "Voltagem", lbl_capacity: "Capacidade", lbl_chem: "Química", val_chem: "Li-ion LCO",
+      hazard_title: "Substâncias Perigosas", val_nd: "Não detectado", tbl_lead: "Chumbo", tbl_cad: "Cádmio", tbl_mer: "Mercúrio",
+      haz_contains_title: "Contém as seguintes substâncias perigosas",
+      sub_lco: "Óxido de lítio e cobalto", sub_lipf6: "Hexafluorofosfato de lítio",
+      ext_title: "Agentes Extintores", ext_water: "Água", ext_sand: "Areia Seca",
+      chem_title: "Composição Química (Matérias-primas críticas >0,1%)", chem_name: "Nome Químico", chem_mass: "Massa %", chem_li: "Lítio", chem_fe: "Fe", chem_gra: "Grafite", chem_al: "Alumínio", chem_cu: "Cobre", chem_ni: "Níquel", chem_co: "Cobalto",
+      green_title: "Informações sobre Prevenção e Gestão de Baterias de Íons de Lítio Usadas",
+      green_a: "a) Prevenção de Resíduos", green_a_desc: "Para ajudar a prevenir o desperdício e prolongar a vida útil:",
+      green_a_li1: "Carregue e use a bateria apenas conforme descrito neste manual.", green_a_li2: "Armazene o produto em local fresco e seco, longe da luz solar direta, calor excessivo, umidade e ambientes corrosivos.", green_a_li3: "Evite quedas, esmagamentos, perfurações, desmontagem, modificação ou exposição a choques mecânicos excessivos.", green_a_li4: "Não exponha a bateria ao fogo ou a temperaturas que excedam os limites especificados.", green_a_li5: "O uso, carregamento e armazenamento adequados maximizam a vida útil e reduzem o desperdício.",
+      green_b: "b) Coleta Separada de Baterias Usadas", green_b_desc: "Não descarte baterias de íons de lítio no lixo doméstico.",
+      green_b_li1: "No final da vida útil, descarte a bateria através de pontos de coleta designados ou instalações de reciclagem autorizadas, de acordo com as regulamentações locais.", green_b_li2: "Quando disponível, use sistemas de devolução de varejistas, municipais ou de produtores.",
+      green_c: "c) Coleta, Retorno, Reutilização, Reaproveitamento e Tratamento", green_c_desc: "As baterias usadas devem ser coletadas separadamente para permitir a reutilização, reciclagem e recuperação de materiais.",
+      green_c_li1: "A coleta separada ajuda a conservar matérias-primas valiosas e reduz os impactos ambientais.", green_c_li2: "Os serviços de coleta e tratamento estão disponíveis através de pontos de coleta e instalações autorizadas.",
+      green_d: "d) Instruções de Segurança para Manuseio", green_d_desc: "Manuseie as baterias usadas com cuidado para evitar curtos-circuitos, incêndios ou vazamentos.",
+      green_d_li1: "Não esmague, perfure, desmonte, incinere ou exponha as baterias usadas a calor excessivo.", green_d_li2: "Se a bateria estiver danificada, inchada, vazando ou superaquecida, interrompa o uso imediatamente e descarte-a em uma instalação autorizada.", green_d_li3: "Quando possível, cubra os terminais expostos com fita isolante antes do descarte.", green_d_li4: "Armazene as baterias usadas em local fresco e seco, longe de objetos metálicos e materiais combustíveis.",
+      green_e: "e) Significado de Rótulos e Símbolos", green_e_li1: "<strong>Contentor de lixo riscado:</strong> Indica que a bateria não deve ser descartada no lixo doméstico e deve ser coletada separadamente.", green_e_li2: "<strong>Marcação CE:</strong> Indica que o produto está em conformidade com a legislação da UE e os requisitos de avaliação de conformidade.",
+      green_f: "f) Impacto Ambiental e na Saúde de Substâncias Perigosas", green_f_desc: "As baterias de íons de lítio contêm substâncias que podem apresentar riscos se manuseadas incorretamente.",
+      green_f_li1: "Nunca descarte baterias no fogo, lixo doméstico ou no meio ambiente.", green_f_li2: "A coleta e reciclagem adequadas ajudam a prevenir a poluição e permitem a recuperação de materiais valiosos.",
+      yellow_title: "Aviso de Segurança", yellow_li1: "Mantenha longe de altas temperaturas.", yellow_li2: "Não use se estiver submerso em água.", yellow_li3: "Não abra, esmague, fure ou queime.", yellow_li4: "Pare de usar se estiver inchado ou danificado.",
+      doc_title: "Declaração de Conformidade",
+      doc_desc: "Este produto está em conformidade com os requisitos da legislação aplicável da União Europeia. A Declaração de Conformidade (DoC) pode ser visualizada abaixo; o PDF está disponível na página de declaração.",
+      doc_btn: "Visualizar",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Em conformidade com o Regulamento (UE) 2023/1542 (Regulamento de Baterias da UE)"
+    },
+    pl: {
+      header_title: "DZ 18650", header_subtitle: "Akumulator litowo-jonowy",
+      manu_title: "Producent", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, wspólnota Nan Lian, Longgang Street, dzielnica Longgang, miasto Shenzhen, prowincja Guangdong, Chiny.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefon:", lbl_mobile: "Telefon komórkowy:", lbl_contact: "Osoba kontaktowa:", lbl_email: "E-mail:", lbl_website: "Strona internetowa:",
+      batt_id_title: "Identyfikator baterii", lbl_product: "Produkt", val_product: "Akumulator litowo-jonowy", lbl_batt_cat: "Kategoria baterii", val_batt_cat: "Bateria przenośna", lbl_model: "Model", lbl_batch: "Partia",
+      manu_fac_title: "Produkcja", lbl_place: "Miejsce", val_place: "Shenzhen, Guangdong, Chiny", lbl_date: "Data", val_date: "Grudzień 2026",
+      spec_title: "Specyfikacje", lbl_weight: "Waga", lbl_size: "Rozmiar (mm) Dł*Szer", lbl_voltage: "Napięcie", lbl_capacity: "Pojemność", lbl_chem: "Chemia", val_chem: "Li-ion LCO",
+      hazard_title: "Substancje niebezpieczne", val_nd: "Nie wykryto", tbl_lead: "Ołów", tbl_cad: "Kadm", tbl_mer: "Rtęć",
+      haz_contains_title: "Zawiera następujące substancje niebezpieczne",
+      sub_lco: "Tlenek litowo-kobaltowy", sub_lipf6: "Heksafluorofosforan litu",
+      ext_title: "Środki gaśnicze", ext_water: "Woda", ext_sand: "Suchy piasek",
+      chem_title: "Skład chemiczny (Surowce krytyczne >0,1%)", chem_name: "Nazwa chemiczna", chem_mass: "Udział masowy %", chem_li: "Lit", chem_fe: "Fe", chem_gra: "Grafit", chem_al: "Aluminium", chem_cu: "Miedź", chem_ni: "Nikiel", chem_co: "Kobalt",
+      green_title: "Informacje dotyczące zapobiegania i gospodarowania zużytymi akumulatorami litowo-jonowymi",
+      green_a: "a) Zapobieganie odpadom", green_a_desc: "Aby zapobiec marnowaniu baterii i wydłużyć jej żywotność:",
+      green_a_li1: "Ładuj i używaj baterii tylko zgodnie z opisem w tej instrukcji.", green_a_li2: "Przechowuj produkt w chłodnym, suchym miejscu, z dala od bezpośredniego światła słonecznego, nadmiernego ciepła, wilgoci i środowisk korozyjnych.", green_a_li3: "Unikaj upuszczania, zgniatania, przekłuwania, demontażu, modyfikowania lub narażania baterii na nadmierne wstrząsy mechaniczne.", green_a_li4: "Nie wystawiaj baterii na działanie ognia ani temperatur przekraczających określone limity.", green_a_li5: "Prawidłowe użytkowanie, ładowanie i przechowywanie maksymalizuje żywotność i zmniejsza ilość odpadów.",
+      green_b: "b) Selektywna zbiórka zużytych baterii", green_b_desc: "Nie wyrzucaj akumulatorów litowo-jonowych razem z odpadami domowymi.",
+      green_b_li1: "Po zakończeniu eksploatacji utylizuj baterię w wyznaczonych punktach zbiórki lub autoryzowanych zakładach recyklingu, zgodnie z lokalnymi przepisami.", green_b_li2: "Jeśli to możliwe, korzystaj z systemów zwrotu detalistów, gmin lub producentów.",
+      green_c: "c) Zbiórka, zwrot, ponowne użycie, zmiana przeznaczenia i przetwarzanie", green_c_desc: "Zużyte baterie litowo-jonowe należy zbierać oddzielnie, aby umożliwić ponowne użycie, recykling i odzyskiwanie materiałów.",
+      green_c_li1: "Selektywna zbiórka pomaga oszczędzać cenne surowce i zmniejsza wpływ na środowisko.", green_c_li2: "Usługi zbiórki i przetwarzania są dostępne w autoryzowanych punktach zbiórki i zakładach recyklingu.",
+      green_d: "d) Instrukcje bezpieczeństwa dotyczące obchodzenia się ze zużytymi bateriami", green_d_desc: "Obchodź się ze zużytymi bateriami ostrożnie, aby zapobiec zwarciom, pożarom lub wyciekom.",
+      green_d_li1: "Nie zgniatania, nie przekłuwać, nie demontować, nie spalać ani nie wystawiać zużytych baterii na działanie nadmiernego ciepła.", green_d_li2: "Jeśli bateria jest uszkodzona, spuchnięta, przecieka lub przegrzewa się, natychmiast przerwij użytkowanie i zutylizuj ją w autoryzowanym punkcie.", green_d_li3: "W miarę możliwości zaklej odsłonięte styki baterii taśmą izolacyjną przed utylizacją.", green_d_li4: "Przechowuj zużyte baterie w chłodnym, suchym miejscu, z dala od metalowych przedmiotów i materiałów palnych.",
+      green_e: "e) Znaczenie etykiet i symboli", green_e_li1: "<strong>Przekreślony kosz na śmieci:</strong> Oznacza, że baterii nie wolno wyrzucać z odpadami domowymi i należy ją zbierać oddzielnie.", green_e_li2: "<strong>Oznakowanie CE:</strong> Oznacza, że produkt jest zgodny z prawodawstwem UE i wymogami oceny zgodności.",
+      green_f: "f) Wpływ substancji niebezpiecznych na środowisko i zdrowie", green_f_desc: "Akumulatory litowo-jonowe zawierają substancje, które mogą stwarzać ryzyko, jeśli są niewłaściwie obsługiwane.",
+      green_f_li1: "Nigdy nie wyrzucaj baterii do ognia, odpadów domowych ani do środowiska naturalnego.", green_f_li2: "Prawidłowa zbiórka i recykling pomagają zapobiegać zanieczyszczeniu środowiska i umożliwiają odzyskiwanie cennych materiałów.",
+      yellow_title: "Ostrzeżenie o bezpieczeństwie", yellow_li1: "Trzymać z dala od wysokich temperatur.", yellow_li2: "Nie używać, jeśli jest zanurzony w wodzie.", yellow_li3: "Nie otwierać, nie zgniatać, nie przekłuwać ani nie palić.", yellow_li4: "Zaprzestać używania, jeśli bateria jest spuchnięta lub uszkodzona.",
+      doc_title: "Deklaracja zgodności",
+      doc_desc: "Ten produkt jest zgodny z wymogami obowiązującego prawodawstwa Unii Europejskiej. Deklaracja zgodności (DoC) jest dostępna poniżej; plik PDF można znaleźć na stronie deklaracji.",
+      doc_btn: "Zobacz",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Zgodne z Rozporządzeniem (UE) 2023/1542 (Rozporządzenie bateryjne UE)"
+    },
+    sv: {
+      header_title: "DZ 18650", header_subtitle: "Litiumjonbatteri",
+      manu_title: "Tillverkare", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lian-området, Longgang Street, Longgang-distriktet, Shenzhen stad, Guangdong-provinsen, Kina.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefon:", lbl_mobile: "Mobil:", lbl_contact: "Kontakt:", lbl_email: "E-post:", lbl_website: "Webbplats:",
+      batt_id_title: "Batteri-ID", lbl_product: "Produkt", val_product: "Litiumjonbatteri", lbl_batt_cat: "Batterikategori", val_batt_cat: "Bärbart batteri", lbl_model: "Modell", lbl_batch: "Batch",
+      manu_fac_title: "Tillverkning", lbl_place: "Plats", val_place: "Shenzhen, Guangdong, Kina", lbl_date: "Datum", val_date: "December 2026",
+      spec_title: "Specifikationer", lbl_weight: "Vikt", lbl_size: "Storlek (mm) L*B", lbl_voltage: "Spänning", lbl_capacity: "Kapacitet", lbl_chem: "Kemi", val_chem: "Li-ion LCO",
+      hazard_title: "Farliga ämnen", val_nd: "Ej detekterad", tbl_lead: "Bly", tbl_cad: "Kadmium", tbl_mer: "Kvicksilver",
+      haz_contains_title: "Innehåller följande farliga ämnen",
+      sub_lco: "Litiumkoboltoxid", sub_lipf6: "Litiumhexafluorfosfat",
+      ext_title: "Släckmedel", ext_water: "Vatten", ext_sand: "Torr sand",
+      chem_title: "Kemisk sammansättning (Kritiska råmaterial >0,1%)", chem_name: "Kemiskt namn", chem_mass: "Massa %", chem_li: "Litium", chem_fe: "Fe", chem_gra: "Grafit", chem_al: "Aluminium", chem_cu: "Koppar", chem_ni: "Nickel", chem_co: "Kobolt",
+      green_title: "Information om förebyggande och hantering av förbrukade litiumjonbatterier",
+      green_a: "a) Förebyggande av avfall", green_a_desc: "För att förhindra batteriavfall och förlänga livslängden:",
+      green_a_li1: "Ladda och använd batteriet endast enligt beskrivningen i denna manual.", green_a_li2: "Förvara produkten på en sval, torr plats borta från direkt solljus, överdriven värme, fukt och korrosiva miljöer.", green_a_li3: "Undvik att tappa, krossa, punktera, demontera, modifiera eller utsätta batteriet för överdriven mekanisk stöt.", green_a_li4: "Utsätt inte batteriet för eld eller temperaturer som överskrider angivna gränser.", green_a_li5: "Korrekt användning, laddning och förvaring maximerar livslängden och minskar avfallet.",
+      green_b: "b) Separat insamling av förbrukade batterier", green_b_desc: "Släng inte litiumjonbatterier i hushållsavfallet.",
+      green_b_li1: "Vid slutet av batteriets livslängd ska det kasseras via utsedda insamlingsställen eller auktoriserade återvinningsanläggningar i enlighet med lokala bestämmelser.", green_b_li2: "Använd, där det är tillgängligt, återtagningssystem från återförsäljare, kommuner eller producenter.",
+      green_c: "c) Insamling, återtagande, återanvändning, återändamål och behandling", green_c_desc: "Förbrukade litiumjonbatterier bör samlas in separat för att möjliggöra återanvändning, återvinning och materialåtervinning.",
+      green_c_li1: "Separat insamling hjälper till att bevara värdefulla råvaror och minskar miljöpåverkan.", green_c_li2: "Insamlings- och behandlingstjänster är tillgängliga via auktoriserade insamlingsställen och återvinningsanläggningar.",
+      green_d: "d) Säkerhetsinstruktioner för hantering av förbrukade batterier", green_d_desc: "Hantera förbrukade batterier försiktigt för att förhindra kortslutning, brand eller läckage.",
+      green_d_li1: "Krossa, punktera, demontera, bränn inte eller utsätt förbrukade batterier för överdriven värme.", green_d_li2: "Om batteriet är skadat, svullet, läcker eller överhettas, avbryt användningen omedelbart och kassera det via en auktoriserad insamlingsanläggning.", green_d_li3: "Täck om möjligt exponerade batteripoler med isoleringstejp före kassering.", green_d_li4: "Förvara förbrukade batterier på en sval, torr plats borta från metallföremål och brännbart material.",
+      green_e: "e) Betydelse av etiketter och symboler", green_e_li1: "<strong>Överstruken soptunna:</strong> Indikerar att batteriet inte får slängas i hushållsavfallet och måste samlas in separat.", green_e_li2: "<strong>CE-märkning:</strong> Indikerar att produkten överensstämmer med EU-lagstiftningen och bedömningskraven.",
+      green_f: "f) Miljö- och hälsoeffekter av farliga ämnen", green_f_desc: "Litiumjonbatterier innehåller ämnen som kan innebära risker om de hanteras felaktigt.",
+      green_f_li1: "Kassera aldrig batterier i eld, hushållsavfall eller i naturen.", green_f_li2: "Korrekt insamling och återvinning hjälper till att förhindra miljöföroreningar och möjliggör återvinning av värdefulla material.",
+      yellow_title: "Säkerhetsvarning", yellow_li1: "Håll borta från höga temperaturer.", yellow_li2: "Använd inte om det är nedsänkt i vatten.", yellow_li3: "Öppna inte, krossa, punktera eller bränn.", yellow_li4: "Sluta använda om det är svullet eller skadat.",
+      doc_title: "Försäkran om överensstämmelse",
+      doc_desc: "Denna produkt överensstämmer med kraven i tillämplig EU-lagstiftning. Försäkran om överensstämmelse (DoC) kan visas nedan; PDF-filen finns på deklarationssidan.",
+      doc_btn: "Visa",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Överensstämmer med förordning (EU) 2023/1542 (EU:s batteriförordning)"
+    },
+    da: {
+      header_title: "DZ 18650", header_subtitle: "Lithium-ion batteri",
+      manu_title: "Producent", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lian-samfundet, Longgang Street, Longgang-distriktet, Shenzhen by, Guangdong-provinsen, Kina.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefon:", lbl_mobile: "Mobil:", lbl_contact: "Kontakt:", lbl_email: "E-mail:", lbl_website: "Hjemmeside:",
+      batt_id_title: "Batteri-ID", lbl_product: "Produkt", val_product: "Lithium-ion batteri", lbl_batt_cat: "Batterikategori", val_batt_cat: "Bærbart batteri", lbl_model: "Model", lbl_batch: "Batch",
+      manu_fac_title: "Fremstilling", lbl_place: "Sted", val_place: "Shenzhen, Guangdong, Kina", lbl_date: "Dato", val_date: "December 2026",
+      spec_title: "Specifikationer", lbl_weight: "Vægt", lbl_size: "Størrelse (mm) L*B", lbl_voltage: "Spænding", lbl_capacity: "Kapacitet", lbl_chem: "Kemi", val_chem: "Li-ion LCO",
+      hazard_title: "Farlige stoffer", val_nd: "Ikke påvist", tbl_lead: "Bly", tbl_cad: "Cadmium", tbl_mer: "Kviksølv",
+      haz_contains_title: "Indeholder følgende farlige stoffer",
+      sub_lco: "Lithiumcobaltoxid", sub_lipf6: "Lithiumhexafluorophosphat",
+      ext_title: "Slukningsmidler", ext_water: "Vand", ext_sand: "Tørt sand",
+      chem_title: "Kemisk sammensætning (Kritiske råmaterialer >0,1%)", chem_name: "Kemisk navn", chem_mass: "Masse %", chem_li: "Lithium", chem_fe: "Fe", chem_gra: "Grafit", chem_al: "Aluminium", chem_cu: "Kobber", chem_ni: "Nikkel", chem_co: "Kobolt",
+      green_title: "Oplysninger om forebyggelse og håndtering af affald af lithium-ion batterier",
+      green_a: "a) Affaldsforebyggelse", green_a_desc: "For at hjælpe med at forhindre batteriaffald og forlænge levetiden:",
+      green_a_li1: "Oplad og brug kun batteriet som beskrevet i denne manual.", green_a_li2: "Opbevar produktet på et køligt, tørt sted væk fra direkte sollys, overdreven varme, fugt og ætsende miljøer.", green_a_li3: "Undgå at tabe, knuse, punktere, adskille, ændre eller udsætte batteriet for overdrevne mekaniske stød.", green_a_li4: "Udsæt ikke batteriet for ild eller temperaturer, der overstiger de specificerede grænser.", green_a_li5: "Korrekt brug, opladning og opbevaring maksimerer batteriets levetid og reducerer affald.",
+      green_b: "b) Separat indsamling af brugte batterier", green_b_desc: "Bortskaf ikke lithium-ion batterier med husholdningsaffald.",
+      green_b_li1: "Ved slutningen af batteriets levetid skal det bortskaffes via udpegede indsamlingssteder eller autoriserede genbrugsanlæg i overensstemmelse med lokale regler.", green_b_li2: "Brug om muligt tilbagetagningsordninger fra forhandlere, kommuner eller producenter.",
+      green_c: "c) Indsamling, tilbagetagning, genbrug, omformål og behandling", green_c_desc: "Brugte lithium-ion batterier bør indsamles separat for at muliggøre genbrug, recycling og materialegenindvinding.",
+      green_c_li1: "Separat indsamling hjælper med at bevare værdifulde råmaterialer og reducerer miljøpåvirkningen.", green_c_li2: "Indsamlings- og behandlingstjenester er tilgængelige via autoriserede indsamlingssteder og genbrugsanlæg.",
+      green_d: "d) Sikkerhedsinstruktioner til håndtering af brugte batterier", green_d_desc: "Håndtér brugte batterier forsigtigt for at forhindre kortslutning, brand eller lækage.",
+      green_d_li1: "Knus, punkter, adskil, brænd ikke eller udsæt ikke brugte batterier for overdreven varme.", green_d_li2: "Hvis batteriet er beskadiget, opsvulmet, lækker eller overophedet, skal du straks stoppe brugen og bortskaffe det via et autoriseret indsamlingssted.", green_d_li3: "Dæk om muligt blottede batteriterminaler med isoleringstape før bortskaffelse.", green_d_li4: "Opbevar brugte batterier på et køligt, tørt sted væk fra metalgenstande og brændbare materialer.",
+      green_e: "e) Betydning af etiketter og symboler", green_e_li1: "<strong>Overstreget skraldespand:</strong> Angiver, at batteriet ikke må bortskaffes med husholdningsaffald og skal indsamles separat.", green_e_li2: "<strong>CE-mærkning:</strong> Angiver, at produktet overholder EU-lovgivningen og kravene til overensstemmelsesvurdering.",
+      green_f: "f) Miljø- og sundhedsmæssig indvirkning af farlige stoffer", green_f_desc: "Lithium-ion batterier indeholder stoffer, der kan udgøre risici, hvis de håndteres forkert.",
+      green_f_li1: "Bortskaf aldrig batterier i ild, husholdningsaffald eller i naturen.", green_f_li2: "Korrekt indsamling og genbrug hjælper med at forhindre miljøforurening og muliggør genindvinding af værdifulde materialer.",
+      yellow_title: "Sikkerhedsadvarsel", yellow_li1: "Hold væk fra høje temperaturer.", yellow_li2: "Må ikke bruges, hvis det er nedsænket i vand.", yellow_li3: "Må ikke åbnes, knuses, punkteres eller brændes.", yellow_li4: "Stop med at bruge det, hvis det er opsvulmet eller beskadiget.",
+      doc_title: "Overensstemmelseserklæring",
+      doc_desc: "Dette produkt overholder kravene i den gældende EU-lovgivning. Overensstemmelseserklæringen (DoC) kan ses nedenfor; PDF-filen er tilgængelig på erklæringssiden.",
+      doc_btn: "Vis",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Overholder forordning (EU) 2023/1542 (EU's batteriforordning)"
+    },
+    fi: {
+      header_title: "DZ 18650", header_subtitle: "Litiumioniakku",
+      manu_title: "Valmistaja", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lianin yhteisö, Longgang Street, Longgangin alue, Shenzhenin kaupunki, Guangdongin maakunta, Kiina.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Puhelin:", lbl_mobile: "Matkapuhelin:", lbl_contact: "Yhteyshenkilö:", lbl_email: "Sähköposti:", lbl_website: "Verkkosivusto:",
+      batt_id_title: "Akun tunnus", lbl_product: "Tuote", val_product: "Litiumioniakku", lbl_batt_cat: "Akun luokka", val_batt_cat: "Kannettava akku", lbl_model: "Malli", lbl_batch: "Erä",
+      manu_fac_title: "Valmistus", lbl_place: "Paikka", val_place: "Shenzhen, Guangdong, Kiina", lbl_date: "Päivämäärä", val_date: "Joulukuu 2026",
+      spec_title: "Tekniset tiedot", lbl_weight: "Paino", lbl_size: "Koko (mm) P*L", lbl_voltage: "Jännite", lbl_capacity: "Kapasiteetti", lbl_chem: "Kemia", val_chem: "Li-ion LCO",
+      hazard_title: "Vaaralliset aineet", val_nd: "Ei havaittu", tbl_lead: "Lyijy", tbl_cad: "Kadmium", tbl_mer: "Elohopea",
+      haz_contains_title: "Sisältää seuraavia vaarallisia aineita",
+      sub_lco: "Litiumkobolttioksidi", sub_lipf6: "Litiumheksafluorofosfaatti",
+      ext_title: "Sammutusaineet", ext_water: "Vesi", ext_sand: "Kuiva hiekka",
+      chem_title: "Kemiallinen koostumus (Kriittiset raaka-aineet >0,1%)", chem_name: "Kemiallinen nimi", chem_mass: "Massa %", chem_li: "Litium", chem_fe: "Fe", chem_gra: "Grafiitti", chem_al: "Alumiini", chem_cu: "Kupari", chem_ni: "Nikkeli", chem_co: "Koboltti",
+      green_title: "Tietoja käytettyjen litiumioniakkujen ehkäisystä ja hallinnasta",
+      green_a: "a) Jätteen ehkäisy", green_a_desc: "Akkujätteen estämiseksi ja käyttöiän pidentämiseksi:",
+      green_a_li1: "Lataa ja käytä akkua vain tässä käsikirjassa kuvatulla tavalla.", green_a_li2: "Säilytä tuotetta viileässä, kuivassa paikassa poissa suoralta auringonvalolta, liialliselta kuumuudelta, kosteudelta ja syövyttäviltä ympäristöiltä.", green_a_li3: "Vältä akun pudottamista, murskaamista, lävistämistä, purkamista, muuttamista tai altistamista liialliselle mekaaniselle iskulle.", green_a_li4: "Älä altista akkua tulelle tai lämpötiloille, jotka ylittävät määritetyt rajat.", green_a_li5: "Oikea käyttö, lataus ja säilytys maksimoivat akun käyttöiän ja vähentävät jätettä.",
+      green_b: "b) Käytettyjen akkujen erilliskeräys", green_b_desc: "Älä hävitä litiumioniakkuja sekajätteen mukana.",
+      green_b_li1: "Hävitä akku käyttöiän lopussa paikallisten määräysten mukaisesti määrättyihin keräyspisteisiin tai valtuutettuihin kierrätyslaitoksiin.", green_b_li2: "Käytä mahdollisuuksien mukaan vähittäiskauppiaiden, kuntien tai valmistajien palautusjärjestelmiä.",
+      green_c: "c) Keräys, takaisinotto, uudelleenkäyttö, uudelleenkohdistus ja käsittely", green_c_desc: "Käytetyt litiumioniakut on kerättävä erikseen uudelleenkäytön, kierrätyksen ja materiaalien talteenoton mahdollistamiseksi.",
+      green_c_li1: "Erilliskeräys auttaa säästämään arvokkaita raaka-aineita ja vähentää ympäristövaikutuksia.", green_c_li2: "Keräys- ja käsittelypalveluita on saatavilla valtuutettujen keräyspisteiden ja kierrätyslaitosten kautta.",
+      green_d: "d) Käytettyjen akkujen käsittelyn turvaohjeet", green_d_desc: "Käsittele käytettyjä akkuja huolellisesti oikosulkujen, tulipalojen tai vuotojen estämiseksi.",
+      green_d_li1: "Älä murskaa, lävistä, pura, polta tai altista käytettyjä akkuja liialliselle kuumuudelle.", green_d_li2: "Jos akku on vaurioitunut, turvonnut, vuotaa tai ylikuumenee, lopeta käyttö välittömästi ja hävitä se valtuutetussa keräyslaitoksessa.", green_d_li3: "Peitä paljaat akun navat tarvittaessa eristysteipillä ennen hävittämistä.", green_d_li4: "Säilytä käytettyjä akkuja viileässä, kuivassa paikassa poissa metalliesineistä ja syttyvistä materiaaleista.",
+      green_e: "e) Tarrojen ja symbolien merkitys", green_e_li1: "<strong>Yliviivattu jäteastia:</strong> Osoittaa, että akkua ei saa hävittää sekajätteen mukana ja se on kerättävä erikseen.", green_e_li2: "<strong>CE-merkintä:</strong> Osoittaa, että tuote on EU-lainsäädännön ja vaatimustenmukaisuuden arviointivaatimusten mukainen.",
+      green_f: "f) Vaarallisten aineiden ympäristö- ja terveysvaikutukset", green_f_desc: "Litiumioniakut sisältävät aineita, jotka voivat aiheuttaa riskejä, jos niitä käsitellään väärin.",
+      green_f_li1: "Älä koskaan hävitä akkuja tuleen, sekajätteeseen tai luontoon.", green_f_li2: "Asianmukainen keräys ja kierrätys auttavat estämään ympäristön saastumista ja mahdollistavat arvokkaiden materiaalien talteenoton.",
+      yellow_title: "Turvavaroitus", yellow_li1: "Pidä poissa korkeilta lämpötiloilta.", yellow_li2: "Älä käytä, jos se on upotettu veteen.", yellow_li3: "Älä avaa, murskaa, lävistä tai polta.", yellow_li4: "Lopeta käyttö, jos se on turvonnut tai vaurioitunut.",
+      doc_title: "Vaatimustenmukaisuusvakuutus",
+      doc_desc: "Tämä tuote on sovellettavan Euroopan unionin lainsäädännön vaatimusten mukainen. Vaatimustenmukaisuusvakuutus (DoC) on katseltavissa alla; PDF on saatavilla vakuutussivulla.",
+      doc_btn: "Näytä",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Noudattaa asetusta (EU) 2023/1542 (EU:n akkuasetus)"
+    },
+    no: {
+      header_title: "DZ 18650", header_subtitle: "Litium-ion-batteri",
+      manu_title: "Produsent", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, Nan Lian-samfunnet, Longgang Street, Longgang-distriktet, Shenzhen by, Guangdong-provinsen, Kina.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefon:", lbl_mobile: "Mobil:", lbl_contact: "Kontakt:", lbl_email: "E-post:", lbl_website: "Nettsted:",
+      batt_id_title: "Batteri-ID", lbl_product: "Produkt", val_product: "Litium-ion-batteri", lbl_batt_cat: "Batterikategori", val_batt_cat: "Bærbart batteri", lbl_model: "Modell", lbl_batch: "Batch",
+      manu_fac_title: "Produksjon", lbl_place: "Sted", val_place: "Shenzhen, Guangdong, Kina", lbl_date: "Dato", val_date: "December 2026",
+      spec_title: "Spesifikasjoner", lbl_weight: "Vekt", lbl_size: "Størrelse (mm) L*B", lbl_voltage: "Spenning", lbl_capacity: "Kapasitet", lbl_chem: "Kjemi", val_chem: "Li-ion LCO",
+      hazard_title: "Farlige stoffer", val_nd: "Ikke påvist", tbl_lead: "Bly", tbl_cad: "Kadmium", tbl_mer: "Kvikksølv",
+      haz_contains_title: "Inneholder følgende farlige stoffer",
+      sub_lco: "Litiumkobolttoksid", sub_lipf6: "Litiumheksafluorofosfat",
+      ext_title: "Slukkemidler", ext_water: "Vann", ext_sand: "Tørr sand",
+      chem_title: "Kjemisk sammensetning (Kritiske råmaterialer >0,1%)", chem_name: "Kjemisk navn", chem_mass: "Masse %", chem_li: "Litium", chem_fe: "Fe", chem_gra: "Grafitt", chem_al: "Aluminium", chem_cu: "Kobber", chem_ni: "Nikkel", chem_co: "Kobolt",
+      green_title: "Informasjon om forebygging og håndtering av avfall av litium-ion-batterier",
+      green_a: "a) Avfallsforebygging", green_a_desc: "For å bidra til å forhindre batteriavfall og forlenge levetiden:",
+      green_a_li1: "Lad og bruk batteriet kun som beskrevet i denne håndboken.", green_a_li2: "Oppbevar produktet på et kjølig, tørt sted borte fra direkte sollys, overdreven varme, fuktighet og korrosive miljøer.", green_a_li3: "Unngå å miste, knuse, punktere, demontere, modifisere eller utsette batteriet for overdreven mekanisk støt.", green_a_li4: "Ikke utsett batteriet for brann eller temperaturer som overstiger spesifiserte grenser.", green_a_li5: "Riktig bruk, lading og lagring maksimerer batterilevetiden og reduserer avfall.",
+      green_b: "b) Separat innsamling av brukte batterier", green_b_desc: "Ikke kast litium-ion-batterier i husholdningsavfallet.",
+      green_b_li1: "Ved slutten av batteriets levetid, kast det via utpekte innsamlingspunkter eller autoriserte gjenvinningsanlegg i samsvar med lokale forskrifter.", green_b_li2: "Bruk der det er tilgjengelig, returordninger for forhandlere, kommuner eller produsenter.",
+      green_c: "c) Innsamling, retur, gjenbruk, ombruk og behandling", green_c_desc: "Brukte litium-ion-batterier bør samles inn separat for å muliggjøre gjenbruk, resirkulering og materialgjenvinning.",
+      green_c_li1: "Separat innsamling bidrar til å bevare verdifulle råmaterialer og redusere miljøpåvirkningen.", green_c_li2: "Innsamlings- og behandlingstjenester er tilgjengelige via autoriserte innsamlingspunkter og gjenvinningsanlegg.",
+      green_d: "d) Sikkerhetsinstruksjoner for håndtering av brukte batterier", green_d_desc: "Håndter brukte batterier forsiktig for å forhindre kortslutning, brann eller lekkasje.",
+      green_d_li1: "Ikke knus, punkter, demonter, brenn eller utsett brukte batterier for overdreven varme.", green_d_li2: "Hvis batteriet er skadet, hovent, lekker eller overopphetet, må du slutte å bruke det umiddelbart og kaste det via et autorisert innsamlingsanlegg.", green_d_li3: "Dekk om mulig eksponerte batteripoler med isolasjonstape før kassering.", green_d_li4: "Oppbevar brukte batterier på et kjølig, tørt sted borte fra metallgjenstander og brennbart materiale.",
+      green_e: "e) Betydningen av etiketter og symboler", green_e_li1: "<strong>Overstreket søppelbøtte:</strong> Indikerer at batteriet ikke må kastes i husholdningsavfallet og må samles inn separat.", green_e_li2: "<strong>CE-merking:</strong> Indikerer at produktet samsvarer med EU-lovgivningen og samsvarsvurderingskravene.",
+      green_f: "f) Miljø- og helsepåvirkning av farlige stoffer", green_f_desc: "Litium-ion-batterier inneholder stoffer som kan utgjøre risiko hvis de håndteres feil.",
+      green_f_li1: "Kast aldri batterier i brann, husholdningsavfall eller i naturen.", green_f_li2: "Riktig innsamling og resirkulering bidrar til å forhindre miljøforurensning og muliggjør gjenvinning av verdifulle materialer.",
+      yellow_title: "Sikkerhetsadvarsel", yellow_li1: "Hold borte fra høye temperaturer.", yellow_li2: "Skal ikke brukes hvis det er nedsenket i vann.", yellow_li3: "Ikke åpne, knuse, punktere eller brenne.", yellow_li4: "Slutt å bruke hvis det er hovent eller skadet.",
+      doc_title: "Samsvarserklæring",
+      doc_desc: "Dette produktet samsvarer med kravene i gjeldende EU-lovgivning. Samsvarserklæringen (DoC) kan vises nedenfor; PDF-filen er tilgjengelig på erklæringssiden.",
+      doc_btn: "Vis",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>Samsvarer med forordning (EU) 2023/1542 (EUs batteriforordning)"
+    },
+    hr: {
+      header_title: "DZ 18650", header_subtitle: "Litij-ionska baterija",
+      manu_title: "Proizvođač", 
+      manu_name: "Shenzhen Da zheng Energy Co., LTD.", 
+      manu_address: "509, An Xu Business Park Complex, 35-1 Xiang Yin Road, zajednica Nan Lian, Longgang Street, okrug Longgang, grad Shenzhen, provincija Guangdong, Kina.", 
+      manu_contact_name: "Cen Yingshun",
+      lbl_phone: "Telefon:", lbl_mobile: "Mobitel:", lbl_contact: "Kontakt:", lbl_email: "E-pošta:", lbl_website: "Web stranica:",
+      batt_id_title: "ID baterije", lbl_product: "Proizvod", val_product: "Litij-ionska baterija", lbl_batt_cat: "Kategorija baterije", val_batt_cat: "Prenosiva baterija", lbl_model: "Model", lbl_batch: "Serija",
+      manu_fac_title: "Proizvodnja", lbl_place: "Mjesto", val_place: "Shenzhen, Guangdong, Kina", lbl_date: "Datum", val_date: "Prosinac 2026",
+      spec_title: "Specifikacije", lbl_weight: "Težina", lbl_size: "Veličina (mm) D*Š", lbl_voltage: "Napon", lbl_capacity: "Kapacitet", lbl_chem: "Kemija", val_chem: "Li-ion LCO",
+      hazard_title: "Opasne tvari", val_nd: "Nije otkriveno", tbl_lead: "Olovo", tbl_cad: "Kadmij", tbl_mer: "Živa",
+      haz_contains_title: "Sadrži sljedeće opasne tvari",
+      sub_lco: "Litijev kobaltov oksid", sub_lipf6: "Litijev heksafluorofosfat",
+      ext_title: "Sredstva za gašenje", ext_water: "Voda", ext_sand: "Suhi pijesak",
+      chem_title: "Kemijski sastav (Kritične sirovine >0,1%)", chem_name: "Kemijski naziv", chem_mass: "Maseni %", chem_li: "Litij", chem_fe: "Fe", chem_gra: "Grafit", chem_al: "Aluminij", chem_cu: "Bakar", chem_ni: "Nikal", chem_co: "Kobalt",
+      green_title: "Informacije o sprječavanju i gospodarenju otpadnim litij-ionskim baterijama",
+      green_a: "a) Sprječavanje nastanka otpada", green_a_desc: "Kako biste spriječili otpad od baterija i produžili vijek trajanja:",
+      green_a_li1: "Bateriju punite i koristite samo na način opisan u ovom priručniku.", green_a_li2: "Proizvod čuvajte na hladnom, suhom mjestu, daleko od izravne sunčeve svjetlosti, prekomjerne topline, vlage i korozivnih okruženja.", green_a_li3: "Izbjegavajte ispuštanje, drobljenje, bušenje, rastavljanje, modificiranje ili izlaganje baterije prekomjernim mehaničkim udarcima.", green_a_li4: "Ne izlažite bateriju vatri ili temperaturama koje premašuju navedena ograničenja.", green_a_li5: "Pravilna uporaba, punjenje i skladištenje maksimiziraju vijek trajanja baterije i smanjuju otpad.",
+      green_b: "b) Odvojeno prikupljanje otpadnih baterija", green_b_desc: "Ne odlažite litij-ionske baterije u kućni otpad.",
+      green_b_li1: "Na kraju radnog vijeka baterije, odložite je na za to predviđena mjesta za prikupljanje ili u ovlaštena postrojenja za recikliranje u skladu s lokalnim propisima.", green_b_li2: "Ako je dostupno, koristite sustave preuzimanja u trgovinama, općinama ili proizvođačima.",
+      green_c: "c) Prikupljanje, preuzimanje, ponovna uporaba, prenamjena i obrada", green_c_desc: "Otpadne litij-ionske baterije treba prikupljati odvojeno kako bi se omogućila priprema za ponovnu uporabu, recikliranje i oporaba materijala.",
+      green_c_li1: "Odvojeno prikupljanje pomaže u očuvanju vrijednih sirovina i smanjuje utjecaj na okoliš.", green_c_li2: "Usluge prikupljanja i obrade dostupne su putem ovlaštenih mjesta za prikupljanje i postrojenja za recikliranje.",
+      green_d: "d) Sigurnosne upute za rukovanje otpadnim baterijama", green_d_desc: "Pažljivo rukujte otpadnim baterijama kako biste spriječili kratki spoj, požar ili curenje.",
+      green_d_li1: "Ne drobite, bušite, rastavljajte, spaljujte niti izlažite otpadne baterije prekomjernoj toplini.", green_d_li2: "Ako je baterija oštećena, natečena, curi ili se pregrijava, odmah prekinite uporabu i odložite je u ovlašteno postrojenje za prikupljanje.", green_d_li3: "Kada je to moguće, prekrijte izložene terminale baterije izolacijskom trakom prije odlaganja.", green_d_li4: "Čuvajte otpadne baterije na hladnom, suhom mjestu, daleko od metalnih predmeta i zapaljivih materijala.",
+      green_e: "e) Značenje oznaka i simbola", green_e_li1: "<strong>Precrtana kanta za smeće:</strong> Označava da se baterija ne smije odlagati u kućni otpad i mora se odvojeno prikupiti za recikliranje.", green_e_li2: "<strong>CE oznaka:</strong> Označava da je proizvod u skladu s primjenjivim zakonodavstvom Europske unije i zahtjevima za ocjenu sukladnosti.",
+      green_f: "f) Utjecaj opasnih tvari na okoliš i zdravlje", green_f_desc: "Litij-ionske baterije sadrže tvari koje mogu predstavljati rizik za ljudsko zdravlje i okoliš ako se njima nepravilno rukuje.",
+      green_f_li1: "Nikada ne odlažite baterije u vatru, kućni otpad ili prirodni okoliš.", green_f_li2: "Pravilno prikupljanje i recikliranje pomažu u sprječavanju onečišćenja okoliša i omogućuju oporabu vrijednih materijala.",
+      yellow_title: "Sigurnosno upozorenje", yellow_li1: "Držite podalje od visokih temperatura.", yellow_li2: "Ne koristite ako je uronjena u vodu.", yellow_li3: "Ne otvarajte, ne drobite, ne bušite i ne spaljujte.", yellow_li4: "Prekinite s uporabom ako je baterija natečena ili oštećena.",
+      doc_title: "Izjava o sukladnosti",
+      doc_desc: "Ovaj proizvod u skladu je sa zahtjevima primjenjivog zakonodavstva Europske unije. Izjava o sukladnosti (DoC) može se pregledati u nastavku; PDF je dostupan na stranici izjave.",
+      doc_btn: "Prikaži",
+      footer_text: "Shenzhen Da zheng Energy Co., LTD.<br>U skladu s Uredbom (EU) 2023/1542 (Uredba EU o baterijama)"
+    }
+  };
+
+  const langBtns = document.querySelectorAll('.lang-btn');
+
+  langBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      langBtns.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+
+      const selectedLang = this.getAttribute('data-lang');
+
+      if (translations[selectedLang]) {
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+          const key = element.getAttribute('data-i18n');
+          const translation = translations[selectedLang][key];
+          
+          if (translation) {
+            if (translation.includes('<br>') || translation.includes('<strong>')) {
+               element.innerHTML = translation;
+            } else {
+               element.innerText = translation;
+            }
+          }
+        });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
